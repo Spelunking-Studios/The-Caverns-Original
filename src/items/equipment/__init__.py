@@ -1,3 +1,14 @@
-from .necklace import NecklaceAlerting
-from .gloves import GlovesStrength
-from .boots import BootsSpeed
+"""Equippable passive gear definitions."""
+
+from .boots import Boots, BootsSpeed
+from .gloves import Gloves, GlovesStrength
+from .necklace import Necklace, NecklaceAlerting
+
+__all__ = [
+    "Boots",
+    "BootsSpeed",
+    "Gloves",
+    "GlovesStrength",
+    "Necklace",
+    "NecklaceAlerting",
+]

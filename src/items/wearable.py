@@ -1,10 +1,13 @@
+"""Base Wearable equipment class."""
+
 from .item import Item
-from random import randint
 
 
 class Wearable(Item):
+    """Base class for equippable passive gear (necklaces, gloves, boots)."""
+
     base_categories = ["wearable"]
-    kind = "Generic Weapon"
+    kind = "Generic Wearable"
 
     def __init__(self):
         super().__init__()
@@ -12,19 +15,15 @@ class Wearable(Item):
         self.stats["equipped"] = False
         self.stats["attack"] = {
             "damage": 1,
-            "cooldown": 1
+            "cooldown": 1,
         }
 
     def equip(self, *args):
+        """Mark the wearable equipped and enable its stat buffs."""
         self.stats["equipped"] = True
         self.stats["buffs_active"] = True
 
-    def unequip(self):
+    def unequip(self, *args):
+        """Mark the wearable unequipped and disable its stat buffs."""
         self.stats["equipped"] = False
         self.stats["buffs_active"] = False
-
-    # def deserialize(self, o):
-    #     super().deserialize(o)
-    #     if self.stats["equipped"]:
-    #         # Run equip hooks if any
-    #         self.equip()

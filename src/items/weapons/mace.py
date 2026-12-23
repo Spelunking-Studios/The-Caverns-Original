@@ -1,30 +1,31 @@
+"""Mace weapon definition."""
+
+from src.core.config import asset
+
 from ..weapon import Weapon
-import pygame
-from src.stgs import asset
 
 
 class Mace(Weapon):
-    """Scares of predators with sharp spikes and bludgeoning damage"""
+    """Spiked bludgeoning melee weapon with bonus crit chance."""
 
     kind = "Mace"
 
     def __init__(self):
         super().__init__()
-        self.cache_key = "renderable__" + self.__class__.__name__
         self.stats["attack"] = {
             "cooldown": 0.5,
             "damage": 11,
             "crit": 0.25,
             "_variance": 4,
-            "_weight": 25
+            "_weight": 25,
         }
         self.stats["categories"] = self.base_categories + ["mace"]
-        self.stats["description"] = "A very heavy mace. The spiked head has begun to rust from the blood of countless victims"
-        self.set_image(
-            asset("items", "weapon", "mace.png")
+        self.stats["description"] = (
+            "A very heavy mace. The spiked head has begun to rust "
+            "from the blood of countless victims"
         )
-
-        super().make_description()
+        self.set_image(asset("items", "weapon", "mace.png"))
+        self.make_description()
 
     def _player_attack(self, player):
-        player.attackState = "attack"
+        player.attack_state = "attack"

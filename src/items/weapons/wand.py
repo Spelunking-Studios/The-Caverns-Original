@@ -1,35 +1,29 @@
-import pygame
-from src.stgs import *
-from src.items import Weapon
+"""Wand ranged weapon definition."""
+
+from src.core.config import asset
+
+from ..weapon import Weapon
 
 
 class Wand(Weapon):
-    '''A magic wielding wand'''
+    """Magic-wielding wand that launches Fireball projectiles."""
 
     kind = "magic"
 
     def __init__(self):
         super().__init__()
-        self.cache_key = "renderable__" + self.__class__.__name__
-        self.stats['attack'] = {
+        self.stats["attack"] = {
             "cooldown": 0.8,
             "damage": 20,
             "_variance": 1,
             "ranged": True,
         }
-        self.stats['categories'] = self.base_categories + ["dagger"]
-        self.stats['description'] = "Base dagger"
-        self.set_image(
-            asset("items", "weapon", "dagger.png")
-        )
-        super().make_description()
-
-    def _attack(self, user):
-        self._route_attack(user)
+        self.stats["categories"] = self.base_categories + ["wand"]
+        self.stats["description"] = "A magic wielding wand"
+        self.set_image(asset("items", "weapon", "dagger.png"))
+        self.make_description()
 
     def _player_attack(self, player):
-        # player.attackState = "attack"
-    
-        # player.animations.setMode('wand')
-        # Launches fireball
-        player.game.get_prefab("Fireball")(player.game)
+        projectile_cls = player.game.get_prefab("Fireball")
+        if projectile_cls:
+            projectile_cls(player.game)

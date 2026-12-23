@@ -1,45 +1,55 @@
-import pygame, pymunk, random
-import os
+"""Pure helper utilities (math, inverse kinematics, test stubs, debug decorator)."""
 
-from .camera import Camera
-from .display import Display
+import os
+import random
+
 from .fabrik import fabrik
-from .grouper import Grouper
-from .collisions import Handler
-from .math import distance, distance_squared
-from .sprite import Sprite
-from .colors import *
-from .spritesheet import Spritesheet
-from .physics import Chain, Ball
-from .lights import LightEffect, LightSource
+from .math import angle_between, distance, distance_squared
 
 
 class ObjT:
+    """Lightweight stand-in for a Tiled map object when spawning dynamically."""
+
     def __init__(self, **kwargs):
-        self.x, self.y = 0, 0
-        self.width, self.height = 20, 20
+        self.x = 0
+        self.y = 0
+        self.width = 20
+        self.height = 20
         self.id = random.random()
 
-        for k,v in kwargs.items():
-            self.__dict__[k] = v
+        for key, value in kwargs.items():
+            setattr(self, key, value)
 
         self.properties = self.__dict__
 
+
 def print_stats(func):
+    """Decorator that logs attributes set by `func` to stats.txt."""
     output = "stats.txt"
     if os.path.isfile(output):
         os.remove(output)
-    class temp:
-        pass
-        
-    def func_new(arg):
-        func(temp)
-        with open(output, "+a") as file:
-            file.write("-----" + arg.__class__.__name__ + "-----\n")
-            for k,v in temp.__dict__.items():
-                if k[0:1] != "_":
-                    file.write("* " + str(k) + ": " + str(v) +"\n")
-            file.write("\n\n")
-        func(arg)
-    return func_new
 
+    class Temp:
+        pass
+
+    def wrapper(arg):
+        func(Temp)
+        with open(output, "a", encoding="utf-8") as file_handle:
+            file_handle.write(f"-----{arg.__class__.__name__}-----\n")
+            for key, value in Temp.__dict__.items():
+                if not key.startswith("_"):
+                    file_handle.write(f"* {key}: {value}\n")
+            file_handle.write("\n\n")
+        return func(arg)
+
+    return wrapper
+
+
+__all__ = [
+    "ObjT",
+    "angle_between",
+    "distance",
+    "distance_squared",
+    "fabrik",
+    "print_stats",
+]

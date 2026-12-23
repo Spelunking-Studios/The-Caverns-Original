@@ -1,11 +1,19 @@
-from .dagger import Dagger
-from .sword import Sword
-from .great_sword import GreatSword
-from .wand import Wand
+"""Weapon item definitions."""
+
 from .axe import Axe
+from .dagger import Dagger
+from .great_sword import GreatSword
 from .mace import Mace
+from .sword import Sword
 from .throwing_knives import ThrowingKnives
+from .wand import Wand
 
 __all__ = [
-    "Dagger", "Sword", "GreatSword", "Axe", "Wand", "Mace", "ThrowingKnives"
+    "Axe",
+    "Dagger",
+    "GreatSword",
+    "Mace",
+    "Sword",
+    "ThrowingKnives",
+    "Wand",
 ]

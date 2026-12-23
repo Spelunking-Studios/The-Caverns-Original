@@ -1,8 +1,13 @@
-from .item import Item
+"""Base Weapon class."""
+
 from random import randint
+
+from .item import Item
 
 
 class Weapon(Item):
+    """Base class for melee and ranged weapons."""
+
     base_categories = ["weapon"]
     kind = "Generic Weapon"
 
@@ -11,37 +16,41 @@ class Weapon(Item):
         self.stats["categories"] = ["weapon"]
         self.stats["attack"] = {
             "damage": 1,
-            "cooldown": 1
+            "cooldown": 1,
         }
 
     def make_description(self):
-        # Gives item statistics easy access
-        for k, v in self.stats["attack"].items():
-            self.__dict__[k] = v
+        """Expose public attack stats as attributes and append them to description."""
+        for key, value in self.stats["attack"].items():
+            setattr(self, key, value)
 
-        self.stats['description'] += "\n\n"+'\n'.join(f"{k}: {self.stats["attack"][k]}" for k in list(filter(lambda x: x[0:1] != "_", self.stats["attack"])) )
+        public_stats = [
+            f"{key}: {value}"
+            for key, value in self.stats["attack"].items()
+            if not key.startswith("_")
+        ]
+        if public_stats:
+            self.stats["description"] += "\n\n" + "\n".join(public_stats)
 
     def _route_attack(self, user):
-        if (
-            user.__class__.__name__ == "Player" and
-            hasattr(self, "_player_attack")
-        ):
+        if user.__class__.__name__ == "Player" and hasattr(self, "_player_attack"):
             self._player_attack(user)
         else:
-            self._base_attack()
+            self._base_attack(user)
 
     def _base_attack(self, user):
-        print("\x1b[93\
-        WARNING: Base attack for " + self.__class__.__name__ + " \
-        was used by " + user.__class__.__name__ + ", \
-        but it doesn't do anything.\
-        \x1b[0m")
+        print(
+            f"\x1b[93mWARNING: Base attack for {self.__class__.__name__} "
+            f"was used by {user.__class__.__name__}, but it doesn't do anything.\x1b[0m"
+        )
 
     def _attack(self, user):
         self._route_attack(user)
 
     def get_attack_damage(self, user):
+        """Return a (damage, is_crit) tuple for this weapon."""
         return self.stats["attack"]["damage"], randint(0, 5) == 0
 
     def get_drain(self):
+        """Return the stamina cost per attack."""
         return self.stats["attack"].get("_drain", 4)

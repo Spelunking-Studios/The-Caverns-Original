@@ -1,22 +1,34 @@
-from .item import Item
-from .wearable import Wearable
-from .weapon import Weapon
-from .weapons import Dagger, Sword, GreatSword, Wand, Axe, Mace, ThrowingKnives 
-from .shield import Shield
-from .equipment import NecklaceAlerting, GlovesStrength
-from .note import Note
+"""Items and inventory package.
 
-# All valid items should be specified here
-__all__ = ["Item",
-           "Weapon", 
-           "Sword", 
-           "Shield", 
-           "GreatSword", 
-           "Dagger", 
-           "Axe", 
-           "ThrowingKnives",
-           "Wand", 
-           "Note", 
-           "NecklaceAlerting", 
-           "GlovesStrength"
-           ]
+All serializable item classes must be listed in `__all__`.
+"""
+
+from .equipment import BootsSpeed, GlovesStrength, NecklaceAlerting
+from .inventory import Inventory  # noqa: F401
+from .item import Item
+from .note import Note
+from .potion import DangerousPotion
+from .shield import Shield
+from .weapon import Weapon
+from .weapons import Axe, Dagger, GreatSword, Mace, Sword, ThrowingKnives, Wand
+from .wearable import Wearable
+
+# All valid serializable item classes should be listed here.
+__all__ = [
+    "Axe",
+    "BootsSpeed",
+    "Dagger",
+    "DangerousPotion",
+    "GlovesStrength",
+    "GreatSword",
+    "Item",
+    "Mace",
+    "NecklaceAlerting",
+    "Note",
+    "Shield",
+    "Sword",
+    "ThrowingKnives",
+    "Wand",
+    "Weapon",
+    "Wearable",
+]
