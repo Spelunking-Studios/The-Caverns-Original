@@ -1,7 +1,11 @@
 """Door, entrance, teleporter, victory, and floor-exit world objects."""
 
+import math
+
 import pygame
 
+from src.core.config import now
+from src.graphics import LightSource, colors
 from src.graphics.fx import FadeIn, FadeOut
 from src.graphics.sprite import Sprite
 
@@ -142,3 +146,79 @@ class Exit(Sprite):
                 self.game.map.next_floor()
 
             FadeOut(self.game, on_end=advance)
+
+
+class CavernExit(Sprite):
+    """Arcane cavern exit portal sealed until the player finds the Seal Key."""
+
+    def __init__(self, game, obj_t, **kwargs):
+        self.game = game
+        self.groups = (game.sprites, game.layer1)
+        super().__init__(self.groups)
+        self.lid = obj_t.id
+        self.rect = pygame.Rect(obj_t.x, obj_t.y, obj_t.width, obj_t.height)
+        self.dump(kwargs, getattr(obj_t, "properties", {}))
+        self._unlocked_visual = None
+        self._prompted_sealed = False
+        self._leaving = False
+        self.image = self._make_portal_surface(False)
+        self.light = LightSource(
+            game,
+            self.rect.copy(),
+            power=0.55,
+            radius=160,
+            color=colors.coral_red,
+        )
+
+    def _make_portal_surface(self, unlocked):
+        size = max(32, int(min(self.rect.width, self.rect.height)))
+        surface = pygame.Surface((size, size), pygame.SRCALPHA)
+        center = (size // 2, size // 2)
+        outer = colors.cyan if unlocked else colors.coral_red
+        inner = colors.light_teal1 if unlocked else colors.vintage_wine
+        pygame.draw.circle(surface, (outer[0], outer[1], outer[2], 120), center, size // 2 - 2, 4)
+        pygame.draw.circle(surface, (inner[0], inner[1], inner[2], 70), center, size // 3)
+        pygame.draw.circle(surface, outer, center, size // 5, 2)
+        return surface
+
+    def update(self):
+        """Sync portal glow with key status and trigger victory exit when unlocked."""
+        unlocked = bool(getattr(self.game, "has_cavern_key", False))
+        if unlocked != self._unlocked_visual:
+            self._unlocked_visual = unlocked
+            self.image = self._make_portal_surface(unlocked)
+            if self.light is not None:
+                glow = colors.cyan if unlocked else colors.coral_red
+                self.light.point_light.set_color(*glow)
+
+        if self.light is not None:
+            self.light.pos = pygame.Vector2(self.rect.center)
+            base_power = 0.75 if unlocked else 0.48
+            self.light.power = base_power + math.sin(now() * 0.004) * 0.08
+
+        colliding = self.rect.colliderect(self.game.player.rect)
+        if not colliding:
+            self._prompted_sealed = False
+            return
+
+        if unlocked and not self._leaving:
+            self._leaving = True
+            self.game.pause = True
+
+            def finish():
+                self.game.unpause()
+                self.game.won = True
+                self.game.end = True
+
+            FadeOut(self.game, on_end=finish)
+        elif not unlocked and not self._prompted_sealed and self.game.player.last_hit > 0:
+            self._prompted_sealed = True
+            self.game.dialogue_screen.dialogue_from_text(
+                "The cavern exit is magically sealed. Find the Seal Key deeper inside!"
+            )
+
+    def kill(self):
+        """Detach portal glow light when killed."""
+        if getattr(self, "light", None) is not None:
+            self.light.kill()
+        super().kill()

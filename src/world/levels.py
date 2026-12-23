@@ -26,6 +26,14 @@ class GameMap:
         self.floor = self.floors[target_index]
         self.floor.load(room_name=room_name)
 
+    def load_procedural_cavern(self, depth=1, seed=None):
+        """Generate and activate a single continuous cellular automata cavern."""
+        from src.world.procedural import ProceduralRoom
+
+        self.floor = self.floors[0]
+        self.floor.room = ProceduralRoom(self.floor, depth=depth, seed=seed)
+        self.floor.room.load()
+
     def switch_room(self, room_name, start_obj="Entrance"):
         """Clear current room sprites (preserving player sprites) and enter `room_name`."""
         for sprite in list(self.floor.room.sprites):

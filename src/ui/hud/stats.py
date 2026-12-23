@@ -43,12 +43,13 @@ class StatHud(Hud):
         damage = self.game.player.slot1.damage if self.game.player.slot1 else "N/A"
         character = getattr(self.game, "character", None)
         if character is not None:
+            key_status = "Found" if getattr(self.game, "has_cavern_key", False) else "Sealed"
             new_text = (
                 f"{character.name}  Lv.{character.level}  "
                 f"Depth {getattr(self.game, 'current_depth', character.depth)}\n"
                 f"Health = {health_value}  Hearth = {int(stats.hearth)}\n"
                 f"Gold = {character.gold}  XP = {character.xp}/{character.xp_to_next_level}\n"
-                f"Strength = {stats.strength}  Damage = {damage}\n"
+                f"Strength = {stats.strength}  Dmg = {damage}  Key: {key_status}\n"
                 f"Speed = {round(stats.speed)}  Crit = {stats.crit}%"
             )
         else:

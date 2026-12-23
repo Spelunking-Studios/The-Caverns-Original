@@ -220,9 +220,11 @@ class Game:
 
     def main_loop(self):
         """Execute the active gameplay loop until self.end becomes True."""
-        # Seam: swap balance.room_for_depth() for procedural generation later.
-        target_room = None if config.DEBUG else balance.room_for_depth(self.current_depth)
-        self.map.load_floor(room_name=target_room)
+        if config.USE_PROCEDURAL_CAVERNS and not config.DEBUG:
+            self.map.load_procedural_cavern(depth=self.current_depth)
+        else:
+            target_room = None if config.DEBUG else balance.room_for_depth(self.current_depth)
+            self.map.load_floor(room_name=target_room)
         self.mixer.play_music(sound_asset("Adventure-Piano.mp3"))
 
         for sprite in self.sprites:
