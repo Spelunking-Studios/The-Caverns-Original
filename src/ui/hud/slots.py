@@ -5,7 +5,7 @@ import pygame
 from src.core.config import asset
 from src.graphics.sprite import Sprite
 
-from .bars import HealthHud, StaminaHud
+from .bars import HealthHud, HearthHud, StaminaHud
 from .base import Hud
 
 
@@ -47,11 +47,14 @@ class SlotsHud(Hud):
         self.slot2 = SlotHud((118, 610), scale=0.6)
         self.health_hud = HealthHud(game)
         self.stamina_hud = StaminaHud(game)
+        self.hearth_hud = HearthHud(game)
 
         self.health_hud.rect.right = self.game.width() - 10
         self.stamina_hud.rect.right = self.game.width() - 10
+        self.hearth_hud.rect.right = self.game.width() - 10
         self.stamina_hud.rect.bottom = self.game.height() - 25
-        self.health_hud.rect.bottom = self.stamina_hud.rect.top - 20
+        self.health_hud.rect.bottom = self.stamina_hud.rect.top - 12
+        self.hearth_hud.rect.bottom = self.health_hud.rect.top - 12
         self.slot1.rect.bottom = self.game.height() - 10
         self.slot2.rect.bottom = self.game.height() - 10
 

@@ -7,7 +7,7 @@ import pymunk
 from pygame import Vector2
 
 from src import items
-from src.core import config
+from src.core import balance, config
 from src.core import input as game_input
 from src.core.config import asset, now
 from src.core.physics import CollisionType, PLAYER_GROUP
@@ -47,7 +47,14 @@ class Cursor:
 class Player(Sprite):
     """The player-controlled character sprite."""
 
-    def __init__(self, game, saved_inventory=None, equipped_weapon=None, **kwargs):
+    def __init__(
+        self,
+        game,
+        saved_inventory=None,
+        equipped_weapon=None,
+        equipped_offhand=None,
+        **kwargs,
+    ):
         self.game = game
         self.hit_cooldown = 200
         self.damage = 10
@@ -64,7 +71,7 @@ class Player(Sprite):
         self.height = 42
         self.health_accumulator = 0
         self.inventory = Inventory()
-        self._init_loadout(saved_inventory, equipped_weapon)
+        self._init_loadout(saved_inventory, equipped_weapon, equipped_offhand)
 
         self.groups = [game.sprites, game.layer2, game.groups.players]
         super().__init__(self.groups)
@@ -120,7 +127,7 @@ class Player(Sprite):
             if item.stats.get("equipped", False):
                 item.equip(game)
 
-    def _init_loadout(self, saved_inventory, equipped_weapon):
+    def _init_loadout(self, saved_inventory, equipped_weapon, equipped_offhand=None):
         """Populate inventory and initial equipped slots."""
         if config.DEBUG and config.DebugState.all_items:
             sword = items.Sword()
@@ -144,6 +151,7 @@ class Player(Sprite):
         if saved_inventory is None:
             self.slot1 = items.Dagger()
             self.inventory.add_item(self.slot1)
+            self.slot2 = None
         else:
             self.inventory.deserialize(saved_inventory)
             self.slot1 = (
@@ -151,7 +159,11 @@ class Player(Sprite):
                 if equipped_weapon
                 else items.Dagger()
             )
-        self.slot2 = None
+            self.slot2 = (
+                self.inventory.get_item(equipped_offhand)
+                if equipped_offhand
+                else None
+            )
 
     def start(self):
         """Initialize objects that depend on the room being loaded."""
@@ -191,10 +203,23 @@ class Player(Sprite):
         body.velocity *= damping
 
     def update(self):
-        """Regenerate stamina, aim, process actions, animate, and check weapon hits."""
+        """Regenerate stamina, drain Hearth light, aim, act, animate, and check hits."""
+        dt = self.game.dt()
         if not self.using_stamina and self.stats.stamina < self.stats.stamina_max:
-            regen = self.game.dt() * 0.1 * (self.stats.stamina_max * 2 - self.stats.stamina)
+            regen = dt * 0.1 * (self.stats.stamina_max * 2 - self.stats.stamina)
             self.stats._stamina = min(self.stats.stamina_max, self.stats._stamina + regen)
+
+        character = getattr(self.game, "character", None)
+        drain_rate = (
+            character.hearth_drain_rate()
+            if character is not None
+            else balance.HEARTH_DRAIN_PER_SECOND
+        )
+        if (
+            not getattr(self.game, "pause", False)
+            and not getattr(self.game, "in_inventory", False)
+        ):
+            self.stats.drain_hearth(drain_rate * dt)
 
         self.set_angle()
         self.check_actions()
@@ -203,6 +228,18 @@ class Player(Sprite):
         self.rect.center = self.body.position
         if self.light is not None:
             self.light.pos = self.rect.center
+            hearth_ratio = self.stats.hearth / max(1, self.stats.hearth_max)
+            target_radius = (
+                balance.MIN_LIGHT_RADIUS
+                + (balance.MAX_LIGHT_RADIUS - balance.MIN_LIGHT_RADIUS) * hearth_ratio
+            )
+            target_power = (
+                balance.MIN_LIGHT_POWER
+                + (balance.MAX_LIGHT_POWER - balance.MIN_LIGHT_POWER) * hearth_ratio
+            )
+            self.light.radius = target_radius
+            self.light.power = target_power
+            self.light.point_light.radius = target_radius
         if game_input.joystick_enabled and hasattr(self, "cursor"):
             self.cursor.update()
 
@@ -240,16 +277,17 @@ class Player(Sprite):
             action2 = pressed[2]
 
         if action1 and self.slot1:
-            self.slot1.action(self)
             self.last_action = 1
+            self.slot1.action(self)
         if action2 and self.slot2:
+            self.last_action = 2
             self.slot2.action(self)
-        elif self.slot2:
+        elif self.slot2 and hasattr(self.slot2, "unaction"):
             self.slot2.unaction(self)
 
     def weapon_collisions(self):
         """Start melee swing animations and resolve hits against nearby sprites."""
-        if self.attack_state == "attack":
+        if self.attack_state == "attack" and self.slot1 is not None:
             drain = self.slot1.get_drain()
             if self.has_stamina(drain):
                 if "dagger" in self.slot1.get_categories():

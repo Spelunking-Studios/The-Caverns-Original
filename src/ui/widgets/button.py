@@ -116,6 +116,57 @@ class ImageButton(Button):
         self.set_text(self.text, hover)
 
 
+class TownButton(Button):
+    """Outlined, image-free button with larger typography for Town and Save menus."""
+
+    def __init__(self, game, pos, **kwargs):
+        kwargs.setdefault("font_key", "town-button")
+        kwargs.setdefault("colors", [(24, 21, 30, 190), (48, 42, 56, 225)])
+        kwargs.setdefault("border_colors", [colors.amber, colors.wheat_gold])
+        kwargs.setdefault("text_colors", (colors.mist_white, colors.wheat_gold))
+        kwargs.setdefault("border_width", 2)
+        kwargs.setdefault("border_radius", 8)
+        self.font_key = kwargs.pop("font_key")
+        self.border_colors = list(kwargs.pop("border_colors"))
+        self.border_width = kwargs.pop("border_width")
+        self.border_radius = kwargs.pop("border_radius")
+        super().__init__(game, pos, **kwargs)
+
+    def set_text(self, text, color_index=0):
+        """Render label using the larger town button font."""
+        self.text = text
+        self.rend_text = fonts[self.font_key].render(
+            self.text,
+            self.game.antialiasing,
+            self.text_colors[color_index],
+        )
+        self.text_rect = self.rend_text.get_rect()
+        if self.center:
+            self.text_rect.center = pygame.Rect(0, 0, self.rect.width, self.rect.height).center
+        else:
+            self.text_rect.x += 12
+            self.text_rect.centery = self.rect.height // 2
+
+    def draw_bg(self, color_index=0):
+        """Draw a subtle translucent fill with a crisp rounded outline."""
+        rect = self.image.get_rect()
+        pygame.draw.rect(
+            self.image,
+            self.colors[color_index],
+            rect,
+            0,
+            self.border_radius,
+        )
+        pygame.draw.rect(
+            self.image,
+            self.border_colors[color_index],
+            rect,
+            self.border_width,
+            self.border_radius,
+        )
+        self.set_text(self.text, color_index)
+
+
 class RedButton(Button):
     """Overlay button preset used on the death prompt."""
 

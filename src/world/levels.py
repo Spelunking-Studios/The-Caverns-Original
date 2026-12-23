@@ -20,11 +20,11 @@ class GameMap:
         self.index = index
         self.floor = self.floors[self.index]
 
-    def load_floor(self, num=None):
-        """Select a floor by index (or current index) and load its starting room."""
+    def load_floor(self, num=None, room_name=None):
+        """Select a floor by index (or current index) and load a room."""
         target_index = self.index if num is None else num
         self.floor = self.floors[target_index]
-        self.floor.load()
+        self.floor.load(room_name=room_name)
 
     def switch_room(self, room_name, start_obj="Entrance"):
         """Clear current room sprites (preserving player sprites) and enter `room_name`."""
@@ -60,8 +60,11 @@ class Floor:
         self.current = 0
         self.room = None
 
-    def load(self):
-        """Enter the debug room, saved checkpoint room, or default starting room."""
+    def load(self, room_name=None):
+        """Enter an explicit room, debug room, saved checkpoint, or starting room."""
+        if room_name is not None:
+            self.enter_room(room_name)
+            return
         if config.DEBUG:
             self.enter_room(config.DebugState.room)
             return

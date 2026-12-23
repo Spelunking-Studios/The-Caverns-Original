@@ -38,6 +38,8 @@ class PlayerStats(Stats):
                 _health_max=230,
                 _stamina=50,
                 _stamina_max=50,
+                _hearth=100,
+                _hearth_max=100,
                 _strength=10,
                 _speed=120,
                 _attack_variance=1,
@@ -48,32 +50,67 @@ class PlayerStats(Stats):
                 _sprint_multiplier=2,
             )
         else:
-            super().__init__(
-                _health=30,
-                _health_max=30,
-                _stamina=50,
-                _stamina_max=50,
-                _strength=10,
-                _speed=30,
-                _attack_variance=1,
-                _attack_speed=400,
-                _defense=15,
-                _crit=5,
-                _crit_bonus=200,
-                _sprint_multiplier=2,
-            )
+            character = getattr(player.game, "character", None)
+            if character is not None:
+                base_stats = character.permanent_stats
+                health_max = character.effective_health_max()
+                hearth_max = character.effective_hearth_max()
+                current_health = min(health_max, max(1, character.current_health))
+                current_hearth = min(hearth_max, max(0, character.current_hearth))
+                super().__init__(
+                    _health=current_health,
+                    _health_max=health_max,
+                    _stamina=base_stats["stamina_max"],
+                    _stamina_max=base_stats["stamina_max"],
+                    _hearth=current_hearth,
+                    _hearth_max=hearth_max,
+                    _strength=base_stats["strength"],
+                    _speed=base_stats["speed"],
+                    _attack_variance=1,
+                    _attack_speed=400,
+                    _defense=15,
+                    _crit=base_stats["crit"],
+                    _crit_bonus=200,
+                    _sprint_multiplier=2,
+                )
+            else:
+                super().__init__(
+                    _health=30,
+                    _health_max=30,
+                    _stamina=50,
+                    _stamina_max=50,
+                    _hearth=100,
+                    _hearth_max=100,
+                    _strength=10,
+                    _speed=30,
+                    _attack_variance=1,
+                    _attack_speed=400,
+                    _defense=15,
+                    _crit=5,
+                    _crit_bonus=200,
+                    _sprint_multiplier=2,
+                )
         self.player = player
         self.inventory = player.inventory
-        self.reset()
+        if getattr(player.game, "character", None) is None:
+            self.reset()
 
     def attack(self, weapon=None):
         """Calculate (damage, is_crit) for the active weapon slot."""
-        active_weapon = (
-            self.player.slot1
-            if self.player.last_action == 1 or self.player.slot2 is None
-            else self.player.slot2
-        )
-        base_damage = active_weapon.damage + self.strength / 5
+        active_weapon = weapon
+        if active_weapon is None:
+            if (
+                self.player.last_action == 2
+                and self.player.slot2 is not None
+                and hasattr(self.player.slot2, "damage")
+            ):
+                active_weapon = self.player.slot2
+            elif self.player.slot1 is not None and hasattr(self.player.slot1, "damage"):
+                active_weapon = self.player.slot1
+            elif self.player.slot2 is not None and hasattr(self.player.slot2, "damage"):
+                active_weapon = self.player.slot2
+
+        base_damage = (active_weapon.damage if active_weapon is not None else 1) + self.strength / 5
         variance = getattr(active_weapon, "_variance", 0)
         atk_var = self.attack_variance + variance
 
@@ -100,6 +137,18 @@ class PlayerStats(Stats):
         """Restore health and stamina to their effective maximum values."""
         self._health = self.health_max
         self._stamina = self.stamina_max
+
+    def drain_hearth(self, amount):
+        """Reduce current Hearth (light level), clamped at 0."""
+        self._hearth = max(0.0, self._hearth - amount)
+
+    @property
+    def hearth(self):
+        return self._hearth
+
+    @property
+    def hearth_max(self):
+        return self._hearth_max
 
     @property
     def health(self):

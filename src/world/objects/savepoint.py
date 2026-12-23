@@ -59,17 +59,12 @@ class SavePoint(Sprite):
             )
 
     def interact(self):
-        """Save progress and ignite the campfire on first interaction."""
+        """Light the campfire for atmosphere without saving (reserved for procgen)."""
         if now() - self.last_interact <= 900:
             return
 
-        if self.saved:
-            self.game.dialogue_screen.dialogue_from_text(self.get_save_quotes())
-        else:
-            self.game.dialogue_screen.dialogue_from_text("You saved the game")
-            self.game.progress["save_point"] = self.location
-            self.game.save()
-            self.game.load_save()
+        self.game.dialogue_screen.dialogue_from_text(self.get_save_quotes())
+        if not self.lit:
             self.light = LightSource(
                 self.game,
                 self.obj_t,
@@ -84,6 +79,6 @@ class SavePoint(Sprite):
                 color=colors.peach_rose,
             )
             self.smoke_particles.position = self.rect.center
-            self.saved = True
+            self.lit = True
 
         self.last_interact = now()

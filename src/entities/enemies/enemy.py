@@ -2,6 +2,7 @@
 
 import pygame
 
+from src.core import balance
 from src.core.config import now
 from src.graphics.sprite import Sprite
 
@@ -55,10 +56,35 @@ class SimpleEnemy(Sprite):
     def splat(self, pos=None):
         """Optional hook for drawing death splatter onto the room surface."""
 
+    drops_gold_pickup = False
+
     def death(self):
-        """Award score points and remove the enemy sprite."""
-        if hasattr(self, "challenge_rating"):
-            self.game.points += 10 * self.challenge_rating
-        else:
-            self.game.points += 5
+        """Award score, XP, and gold (scaled by depth and upgrades), then remove enemy."""
+        rating = getattr(self, "challenge_rating", 1)
+        self.game.points += 10 * rating if hasattr(self, "challenge_rating") else 5
+
+        depth = getattr(self.game, "current_depth", 1)
+        depth_mult = 1.0 + balance.DEPTH_REWARD_MULTIPLIER * max(0, depth - 1)
+        xp_reward = int(rating * balance.XP_PER_CHALLENGE_RATING * depth_mult)
+        gold_reward = int(rating * balance.GOLD_PER_CHALLENGE_RATING * depth_mult)
+
+        if self.drops_gold_pickup:
+            self.drop_gold(gold_reward)
+            if hasattr(self.game, "award_enemy_rewards"):
+                self.game.award_enemy_rewards(xp_reward, 0)
+        elif hasattr(self.game, "award_enemy_rewards"):
+            self.game.award_enemy_rewards(xp_reward, gold_reward)
+
         self.kill()
+
+    def drop_gold(self, amount):
+        """Spawn a physical GoldCoin pickup at this enemy's position."""
+        if amount <= 0:
+            return
+        coin_cls = self.game.get_prefab("GoldCoin")
+        if coin_cls is None:
+            return
+        from src.util import ObjT
+
+        center = self.rect.center
+        coin_cls(self.game, ObjT(x=center[0], y=center[1]), amount=amount)

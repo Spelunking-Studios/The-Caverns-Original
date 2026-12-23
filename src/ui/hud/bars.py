@@ -75,3 +75,36 @@ class StaminaHud(Hud):
             self.rect.height - self.pad_y * 2,
         )
         pygame.draw.rect(ctx, colors.white, transform(fill_rect), 0, 5)
+
+
+class HearthHud(Hud):
+    """Amber Hearth bar indicating remaining cavern light before returning to town."""
+
+    def __init__(self, game, **kwargs):
+        self.x = 400
+        self.y = 600
+        self.dump(kwargs)
+        self.pos = (self.x, self.y)
+        super().__init__(game)
+        self.rect = pygame.Rect(*self.pos, 450, 16)
+        self.image = pygame.Surface(self.rect.size, pygame.SRCALPHA)
+        self.bg_color = colors.dark(colors.black_purple, 10)
+        self.pad_x = 4
+        self.pad_y = 3
+        self.render()
+
+    def render(self):
+        """Redraw the Hearth bar proportionally to remaining light."""
+        self.image.fill(self.bg_color)
+        stats = self.game.player.stats
+        percent = max(0.0, min(1.0, stats.hearth / max(1, stats.hearth_max)))
+        color = colors.amber if percent > 0.25 else colors.orange_red
+        glow = 10 if percent > 0.25 else 30
+        animated = colors.light(color, sin(pygame.time.get_ticks() / 180) * glow)
+        inner_rect = (
+            self.pad_x,
+            self.pad_y,
+            (self.rect.width - self.pad_x * 2) * percent,
+            self.rect.height - self.pad_y * 2,
+        )
+        pygame.draw.rect(self.image, animated, inner_rect, 0, 5)

@@ -3,8 +3,9 @@
 import pygame
 
 from src.core.config import asset
-from src.graphics import LightSource, Sprite
+from src.graphics import LightSource, Sprite, colors
 from src.items import Note
+from src.items.gold import make_gold_icon
 
 
 class Consumable(Sprite):
@@ -73,3 +74,50 @@ class NoteConsumable(Consumable):
         self.game.player.inventory.add_item(Note(self.text))
         self.game.progress["notes_collected"].append(self.game_id)
         super().interact()
+
+
+class GoldCoin(Sprite):
+    """Physical gold pickup dropped by defeated beetles and enemies."""
+
+    _image = None
+
+    def __init__(self, game, obj_t, amount=10, **kwargs):
+        self.game = game
+        self.groups = (game.sprites, game.layer1, game.groups.interactable)
+        super().__init__(self.groups)
+
+        if GoldCoin._image is None:
+            GoldCoin._image = make_gold_icon(24)
+        self.amount = int(amount)
+        self.dump(kwargs, getattr(obj_t, "properties", {}))
+        self.image = GoldCoin._image
+        self.rect = self.image.get_rect(center=(obj_t.x, obj_t.y))
+        self.pickup_radius = 42
+        self.light = LightSource(
+            game,
+            self.rect.copy(),
+            power=0.35,
+            radius=55,
+            color=colors.wheat_gold,
+        )
+
+    def update(self):
+        """Auto-collect gold when the player walks within pickup range."""
+        player_center = pygame.Vector2(self.game.player.rect.center)
+        coin_center = pygame.Vector2(self.rect.center)
+        if player_center.distance_to(coin_center) <= self.pickup_radius:
+            self.interact()
+
+    def interact(self):
+        """Award the coin's gold (with guild multiplier) and remove the pickup."""
+        if hasattr(self.game, "award_gold"):
+            self.game.award_gold(self.amount)
+        elif getattr(self.game, "character", None) is not None:
+            self.game.character.add_gold(self.amount)
+        self.kill()
+
+    def kill(self):
+        """Detach glow light before removing the coin sprite."""
+        if self.light is not None:
+            self.light.kill()
+        super().kill()

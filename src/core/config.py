@@ -63,6 +63,7 @@ def _resolve_save_file():
 
 
 SAVE_FILE = _resolve_save_file()
+SETTINGS_FILE = os.path.join(os.path.dirname(SAVE_FILE), "settings.json")
 
 CAM_LIMIT = False
 SHOW_FPS = False
@@ -137,6 +138,7 @@ _FONT_SPECS = {
     "title3": ("gothic-pixel-font.ttf", 20),
     "menu1": ("YuseiMagic-Regular.ttf", 15),
     "menu2": ("Darinia.ttf", 15),
+    "town-button": ("YuseiMagic-Regular.ttf", 21),
     "caption1": ("Darinia.ttf", 20),
     "effect1": ("YuseiMagic-Regular.ttf", 18),
     "effect2": ("Darinia.ttf", 18),

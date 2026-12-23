@@ -4,6 +4,7 @@ All serializable item classes must be listed in `__all__`.
 """
 
 from .equipment import BootsSpeed, GlovesStrength, NecklaceAlerting
+from .gold import Gold
 from .inventory import Inventory  # noqa: F401
 from .item import Item
 from .note import Note
@@ -20,6 +21,7 @@ __all__ = [
     "Dagger",
     "DangerousPotion",
     "GlovesStrength",
+    "Gold",
     "GreatSword",
     "Item",
     "Mace",

@@ -221,6 +221,7 @@ class InventoryOverlay(Overlay):
             comp.kill()
 
         equipped_weapon_id = getattr(self.game.player.slot1, "id", None)
+        equipped_offhand_id = getattr(self.game.player.slot2, "id", None)
         offset_x, offset_y = self.get_offset()
         col = 0
         row = 0
@@ -244,16 +245,22 @@ class InventoryOverlay(Overlay):
             )
             widget.set_click_handler(self.handle_item_click)
 
+            slot_label = None
             if item_id == equipped_weapon_id:
+                slot_label = "Slot 1"
+            elif item_id == equipped_offhand_id:
+                slot_label = "Slot 2"
+
+            if slot_label is not None:
                 label = Text(
                     fonts["label"],
-                    "Equipped",
-                    colors.white,
+                    slot_label,
+                    colors.wheat_gold if slot_label == "Slot 2" else colors.white,
                     pos=(pos[0], pos[1] + self.SLOT_LABEL_PADDING + self.SLOT_IMG_HEIGHT),
                     groups=[self.item_comps],
                 )
                 label.pos.x = pos[0] + (self.SLOT_IMG_WIDTH / 2) - (label.image.get_width() / 2)
-                label.set_text("Equipped")
+                label.set_text(slot_label)
 
             categories = item.get_categories()
             if "wearable" in categories and item.stats.get("equipped"):
@@ -279,8 +286,8 @@ class InventoryOverlay(Overlay):
         elif "boots" in categories:
             self.equipment_comp_bases[2] = surface
 
-    def handle_item_click(self, caller, click_type=0):
-        """Equip weapons/wearables or open notes when clicked."""
+    def handle_item_click(self, caller, click_type=1):
+        """Left-click equips slot 1 / wearables / reads notes; right-click equips slot 2."""
         item_id = caller.iitem
         entry = self.game.player.inventory.get_item(item_id)
         if entry is None:
@@ -289,22 +296,53 @@ class InventoryOverlay(Overlay):
             )
             return
 
-        if getattr(self.game.player.slot1, "id", None) == item_id:
-            print(f"The player already has '{item_id}' equipped.")
+        categories = entry.get_categories()
+        player = self.game.player
+
+        # Right-click equips or unequips offhand Slot 2 (weapons, shields, wands).
+        if click_type == 3:
+            if "weapon" in categories or "shield" in categories:
+                if getattr(player.slot2, "id", None) == item_id:
+                    player.slot2 = None
+                    print(f"Unequipped '{item_id}' from Slot 2.")
+                else:
+                    if getattr(player.slot1, "id", None) == item_id:
+                        player.slot1 = None
+                    player.slot2 = entry
+                    print(f"Equipped '{item_id}' to Slot 2.")
+                self._refresh_after_equip()
             return
 
-        categories = entry.get_categories()
+        # Left-click behavior
         if "weapon" in categories:
-            self.game.player.slot1 = entry
-            print(f"Changed the player's equipped weapon to '{item_id}'.")
-            self.poll_inventory()
-            self.render()
+            if getattr(player.slot1, "id", None) == item_id:
+                print(f"The player already has '{item_id}' equipped in Slot 1.")
+                return
+            if getattr(player.slot2, "id", None) == item_id:
+                player.slot2 = None
+            player.slot1 = entry
+            print(f"Changed the player's equipped weapon (Slot 1) to '{item_id}'.")
+            self._refresh_after_equip()
+        elif "shield" in categories:
+            # Allow left-clicking a shield to toggle Slot 2 convenience-wise as well.
+            if getattr(player.slot2, "id", None) == item_id:
+                player.slot2 = None
+            else:
+                player.slot2 = entry
+            self._refresh_after_equip()
         elif "wearable" in categories:
             entry.equip(self.game)
             self._assign_equipment_preview(categories, entry.renderable)
             self.regenerate_equipment_comps()
         elif "note" in categories:
             self.game.dialogue_screen.dialogue_from_text(entry.get_text())
+
+    def _refresh_after_equip(self):
+        """Re-poll inventory visuals and sync equipped slots back to character save."""
+        if hasattr(self.game, "sync_character_from_run"):
+            self.game.sync_character_from_run()
+        self.poll_inventory()
+        self.render()
 
     def update(self):
         """Poll inventory periodically, update widgets, and redraw while active."""

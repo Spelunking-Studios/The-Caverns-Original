@@ -61,8 +61,8 @@ class PauseOverlay(Sprite):
             self.game,
             (350, 550),
             groups=[self.components],
-            text="Return to menu",
-            on_click=self.game.endgame,
+            text="Return to Town",
+            on_click=self.game.return_to_town,
             center=True,
             colors=[colors.yellow, colors.white],
         )

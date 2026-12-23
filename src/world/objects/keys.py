@@ -27,3 +27,19 @@ class Key1(Key):
 
     def __init__(self, game, obj_t):
         super().__init__(game, obj_t, asset("objects/decryptor.png"))
+
+
+class CavernKey(Key):
+    """Magic seal key required to exit a procedurally generated cavern run."""
+
+    def __init__(self, game, obj_t):
+        super().__init__(game, obj_t, asset("objects/decryptor.png"))
+        game.groups.interactable.add(self)
+
+    def interact(self):
+        """Grant the cavern exit key to the player."""
+        self.game.has_cavern_key = True
+        self.game.dialogue_screen.dialogue_from_text(
+            "You found the Seal Key! Return to the exit to escape the cavern."
+        )
+        self.kill()

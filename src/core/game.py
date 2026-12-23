@@ -10,9 +10,10 @@ import pymunk  # noqa: E402
 import pymunk.pygame_util  # noqa: E402
 from pygame.sprite import Group  # noqa: E402
 
-from src.core import audio, config, persistence  # noqa: E402
+from src.core import audio, balance, config, events, persistence  # noqa: E402
 from src.core import input as game_input  # noqa: E402
 from src.core.camera import Camera  # noqa: E402
+from src.core.character import SaveManager  # noqa: E402
 from src.core.config import asset, fonts, now, sound_asset  # noqa: E402
 from src.core.display import Display  # noqa: E402
 from src.core.physics import Handler  # noqa: E402
@@ -72,6 +73,17 @@ class Game:
         self.points = 0
         self._continue_requested = False
 
+        # Roguelite meta-progression and active run state
+        self.save_manager = SaveManager()
+        self.character = None
+        self.current_depth = 1
+        self.has_cavern_key = False
+        self.run_gold_earned = 0
+        self.run_xp_earned = 0
+        self.run_levels_gained = 0
+        self._run_outcome = None
+        self.player = None
+
     def new(self):
         """Reset world state, physics space, sprite groups, and entities for a run."""
         self.won = False
@@ -80,6 +92,11 @@ class Game:
         self.in_inventory = False
         self.hard_mode = False
         self.points = 0
+        self.has_cavern_key = False
+        self.run_gold_earned = 0
+        self.run_xp_earned = 0
+        self.run_levels_gained = 0
+        self._run_outcome = None
         self._continue_requested = False
 
         # Physics engine
@@ -106,13 +123,20 @@ class Game:
         # World and entities
         self.map = GameMap(self)
         self.alert_hud = hud.AlertHud(self)
-        self.player = Player(
-            self,
-            config.GAME_STATE.get("player_inventory"),
-            config.GAME_STATE.get("player_equipped_weapon"),
-        )
+        if self.character is not None:
+            saved_inventory = self.character.inventory_json
+            equipped_weapon = self.character.equipped_weapon_id
+            equipped_offhand = self.character.equipped_offhand_id
+            initial_progress = dict(self.character.progress)
+        else:
+            saved_inventory = config.GAME_STATE.get("player_inventory")
+            equipped_weapon = config.GAME_STATE.get("player_equipped_weapon")
+            equipped_offhand = config.GAME_STATE.get("player_equipped_weapon2")
+            initial_progress = config.GAME_STATE.get("progress", persistence.default_progress())
+
+        self.player = Player(self, saved_inventory, equipped_weapon, equipped_offhand)
         self.cam = Camera(self, self.width(), self.height())
-        self.progress = config.GAME_STATE.get("progress", persistence.default_progress())
+        self.progress = initial_progress
 
         # Overlays and HUD
         self.inventory_overlay = InventoryOverlay(self)
@@ -124,27 +148,81 @@ class Game:
         self.update_t = now()
 
     def run(self):
-        """Run the title/continue menus followed by the main gameplay loop."""
+        """Run main menu, character select, and the town <-> cavern roguelite loop."""
         if not config.DEBUG:
             self.menu_loop()
-        menus.SaveContinueMenu(self)
 
+        town_message = ""
         while True:
-            self.new()
-            self.main_loop()
-            if not self._continue_requested:
+            if self.character is None:
+                selector = menus.CharacterSelectMenu(self)
+                if selector.selected_character is None:
+                    break
+                self.character = selector.selected_character
+                town_message = f"Welcome back, {self.character.name}."
+
+            town = menus.TownMenu(self, status_message=town_message)
+            if town.action is None:
                 break
 
+            action, payload = town.action
+            if action == "switch_character":
+                self.character = None
+                continue
+            if action == "enter_cavern":
+                town_message = self._run_cavern_expedition(payload)
+
         self.mixer.stop()
-        self.player.kill()
-        if self.won:
-            self.victory_loop()
+        if self.player is not None:
+            self.player.kill()
+
+    def _run_cavern_expedition(self, depth):
+        """Execute a single cavern run and return a summary banner for Town."""
+        self.current_depth = depth
+        self.new()
+        self.main_loop()
+        self.mixer.stop()
+
+        if self._run_outcome == "retreat":
+            self.sync_character_from_run()
+            self.character.restore_hearth()
+            self.save_manager.save(self.character)
+            summary = (
+                f"Retreated from Depth {depth}. "
+                f"Kept {self.run_gold_earned}g and {self.run_xp_earned} XP."
+            )
+        elif self.won:
+            self.sync_character_from_run()
+            new_depth = self.character.apply_run_victory()
+            self.save_manager.save(self.character)
+            summary = (
+                f"Victory! Earned {self.run_gold_earned}g, {self.run_xp_earned} XP. "
+                f"Depth {new_depth} unlocked!"
+            )
         else:
-            self.game_over()
+            # Roguelite defeat: keep meta-progression, lose all gold, return to town.
+            self.sync_character_from_run()
+            lost_gold = self.character.apply_run_defeat()
+            self.save_manager.save(self.character)
+            summary = (
+                f"Defeated in Depth {depth}. Lost all gold ({lost_gold}g), "
+                "kept level, upgrades, and unlocked gear."
+            )
+
+        # Roll a Grim Quest-style random town event between runs.
+        event = events.roll_town_event(self.character)
+        if event is not None:
+            event_screen = menus.town.EventView(self, event)
+            if event_screen.outcome_text:
+                summary = f"{event['title']}: {event_screen.outcome_text}"
+
+        return summary
 
     def main_loop(self):
         """Execute the active gameplay loop until self.end becomes True."""
-        self.map.load_floor()
+        # Seam: swap balance.room_for_depth() for procedural generation later.
+        target_room = None if config.DEBUG else balance.room_for_depth(self.current_depth)
+        self.map.load_floor(room_name=target_room)
         self.mixer.play_music(sound_asset("Adventure-Piano.mp3"))
 
         for sprite in self.sprites:
@@ -238,26 +316,18 @@ class Game:
             self._handle_player_death()
 
     def _handle_player_death(self):
-        """Pause, save, fade out, and present continue or menu buttons."""
+        """Pause, save, fade out, and present a Return to Town button."""
         self.mixer.play_fx("pHit")
         self.hud_layer.update()
         self.pause = True
+        self._run_outcome = "defeat"
         self.save()
 
-        def continue_run():
-            config.GAME_STATE["player_inventory"] = self.player.inventory.serialize()
-            config.GAME_STATE["progress"] = self.progress
-            config.GAME_STATE["player_equipped_weapon"] = getattr(self.player.slot1, "id", None)
-            self._continue_requested = True
-            self.end = True
-
-        def return_to_menu():
-            self._continue_requested = False
+        def back_to_town():
             self.end = True
 
         def on_fade_complete():
-            RedButton(self, (400, 400), "Continue", continue_run)
-            RedButton(self, (400, 500), "Return to menu", return_to_menu)
+            RedButton(self, (400, 440), "Return to Town", back_to_town)
 
         FadeOut(
             self,
@@ -268,6 +338,54 @@ class Game:
             no_kill=True,
             on_end=on_fade_complete,
         )
+
+    def award_gold(self, base_amount):
+        """Grant gold scaled by Explorer's Guild rank and spawn pickup feedback."""
+        if self.character is None:
+            return 0
+        amount = int(round(base_amount * self.character.gold_multiplier()))
+        self.character.add_gold(amount)
+        self.run_gold_earned += amount
+        if self.player is not None and amount > 0:
+            self.player.combat_parts.particle(
+                pygame.Vector2(self.player.rect.center),
+                f"+{amount}g",
+                True,
+            )
+        return amount
+
+    def award_enemy_rewards(self, base_xp, base_gold):
+        """Grant XP and gold to the active character with town upgrade multipliers."""
+        if self.character is None:
+            return
+        if base_gold > 0:
+            self.award_gold(base_gold)
+        xp = int(round(base_xp * self.character.xp_multiplier()))
+        levels_gained = self.character.gain_xp(xp)
+        self.run_xp_earned += xp
+        self.run_levels_gained += levels_gained
+        if levels_gained > 0 and self.player is not None:
+            self.player.stats._health_max = self.character.effective_health_max()
+            self.player.stats._health = self.character.effective_health_max()
+
+    def sync_character_from_run(self):
+        """Persist current player inventory, health, hearth, and progress to character."""
+        if self.character is None or self.player is None:
+            return
+        self.character.inventory_json = self.player.inventory.serialize()
+        self.character.equipped_weapon_id = getattr(self.player.slot1, "id", None)
+        self.character.equipped_offhand_id = getattr(self.player.slot2, "id", None)
+        self.character.progress = dict(self.progress)
+        self.character.current_health = self.player.stats.health
+        self.character.current_hearth = self.player.stats.hearth
+        for item in self.player.inventory.get_items().values():
+            self.character.unlock_gear(item.__class__.__name__)
+
+    def return_to_town(self):
+        """Leave the active cavern run early and return to Town keeping earned loot."""
+        self.unpause()
+        self._run_outcome = "retreat"
+        self.end = True
 
     def unpause(self):
         """Resume gameplay and hide the pause overlay."""
@@ -297,8 +415,11 @@ class Game:
         sys.exit()
 
     def save(self, wipe=False):
-        """Write current settings and game progress to the save file."""
+        """Write current settings and active character/legacy save to disk."""
         persistence.save_data(config.SAVE_FILE, self, wipe)
+        if not wipe and self.character is not None:
+            self.sync_character_from_run()
+            self.save_manager.save(self.character)
 
     def wipe_save(self):
         """Clear in-memory saved game state."""

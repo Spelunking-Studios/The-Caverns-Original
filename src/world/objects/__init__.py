@@ -1,11 +1,11 @@
 """World objects registered for Tiled auto-instantiation."""
 
 from .chest import Chest
-from .consumables import Consumable, Fungus, NoteConsumable
+from .consumables import Consumable, Fungus, GoldCoin, NoteConsumable
 from .doors import Door, Entrance, Entrance1, Entrance2, Entrance3, Entrance4, Exit, Teleporter
 from .doors import Victory
 from .events import DialogueEvent, Event, VictoryEvent
-from .keys import Key, Key1
+from .keys import CavernKey, Key, Key1
 from .nests import Nest
 from .projectiles import EnemyDart, EnemyFireball, Fireball, Projectile, ThrowingKnife
 from .savepoint import SavePoint
@@ -14,6 +14,7 @@ from .walls import Wall
 from .zones import Zone
 
 __all__ = [
+    "CavernKey",
     "Chest",
     "Consumable",
     "DialogueEvent",
@@ -29,6 +30,7 @@ __all__ = [
     "Exit",
     "Fireball",
     "Fungus",
+    "GoldCoin",
     "Key",
     "Key1",
     "Nest",

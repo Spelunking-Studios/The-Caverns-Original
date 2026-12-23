@@ -18,6 +18,7 @@ class Beetle(SimpleEnemy):
     """Multi-segment crawling beetle with inverse-kinematics legs."""
 
     challenge_rating = 1
+    drops_gold_pickup = True
     splatter_asset = "enemies/splat_blue.png"
     _splatter_cache = {}
 

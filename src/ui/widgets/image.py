@@ -46,10 +46,10 @@ class Image(pygame.sprite.Sprite):
         if mouse_rect.colliderect(self.rect):
             self.hover = True
             for event in self.game.events:
-                if event.type == pygame.MOUSEBUTTONDOWN:
+                if event.type == pygame.MOUSEBUTTONDOWN and event.button in (1, 3):
                     self.clicked = True
                     if self.on_click:
-                        self.on_click(self)
+                        self.on_click(self, event.button)
         self.render()
 
     def render(self):
