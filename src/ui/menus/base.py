@@ -23,6 +23,10 @@ class Menu:
 
     def run(self):
         """Run the menu loop until `self.running` becomes False."""
+        # Discard any queued clicks when entering a menu to prevent click-through.
+        pygame.event.clear([pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP])
+        self.game.events = []
+
         while self.running:
             phase = now() * self.color_transition_speed
             self.game.display.set_ambient(
@@ -32,11 +36,17 @@ class Menu:
             )
             self.game.clock.tick(config.FPS)
             self.game.window_events()
-            self.game.refresh(self.bg)
             self.comps.update()
             self.update()
+            if not self.running:
+                break
+            self.game.refresh(self.bg)
             self.render()
             self.game.display.update(self.game.bg, self.game.fg)
+
+        # Discard residual clicks when returning to a parent menu.
+        pygame.event.clear([pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP])
+        self.game.events = []
 
     def render(self):
         """Blit all sprites in `self.hudlayer` to the foreground surface."""

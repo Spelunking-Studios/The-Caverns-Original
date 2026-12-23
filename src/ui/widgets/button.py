@@ -2,13 +2,16 @@
 
 import pygame
 
-from src.core.config import asset, fonts
+from src.core.config import asset, fonts, now
 from src.graphics import colors
 from src.graphics.sprite import Sprite
 
 
 class Button(Sprite):
     """Clickable rectangular button with hover state and optional callbacks."""
+
+    click_cooldown_ms = 220
+    last_click_time = -220
 
     def __init__(self, game, pos, **kwargs):
         self.game = game
@@ -64,8 +67,16 @@ class Button(Sprite):
         mouse_rect = pygame.Rect(mouse_pos[0], mouse_pos[1], 1, 1)
         if mouse_rect.colliderect(self.rect):
             self.hover = True
-            for event in self.game.events:
-                if event.type == pygame.MOUSEBUTTONDOWN:
+            current_time = now()
+            can_click = current_time - Button.last_click_time >= Button.click_cooldown_ms
+            for event in list(self.game.events):
+                if (
+                    event.type == pygame.MOUSEBUTTONDOWN
+                    and event.button == 1
+                    and can_click
+                ):
+                    Button.last_click_time = current_time
+                    self.game.events.remove(event)
                     self.clicked = True
                     self.game.mixer.play_fx("menu1")
                     if self.on_click:
@@ -76,6 +87,7 @@ class Button(Sprite):
                         self.on_click_context(self)
                         if self.insta_kill:
                             self.kill()
+                    break
 
         self.draw_bg(int(self.hover))
         self.image.blit(self.rend_text, self.text_rect)
