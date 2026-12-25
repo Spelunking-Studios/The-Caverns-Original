@@ -349,15 +349,16 @@ class InventoryOverlay(Overlay):
         if not self.active:
             return
 
-        if self.exit_btn.clicked:
-            self.deactivate()
-            return
-
         if time() - self.last_poll_time >= self.inventory_poll_delay or self.just_active:
             self.poll_inventory()
             self.last_poll_time = time()
 
         self.comps.update()
+        if self.exit_btn.clicked:
+            self.exit_btn.reset()
+            self.deactivate()
+            return
+
         self.item_comps.update()
         self.equipment_comps.update()
         self.stats_comps.update()
@@ -391,6 +392,8 @@ class InventoryOverlay(Overlay):
     def activate(self):
         """Open the inventory overlay and keep game state synchronized."""
         self._sync_size()
+        if hasattr(self, "exit_btn") and self.exit_btn is not None:
+            self.exit_btn.reset()
         self.last_change_time = time()
         super().activate()
         self.game.in_inventory = True
@@ -400,6 +403,8 @@ class InventoryOverlay(Overlay):
     def deactivate(self):
         """Close the inventory overlay and keep game state synchronized."""
         super().deactivate()
+        if hasattr(self, "exit_btn") and self.exit_btn is not None:
+            self.exit_btn.reset()
         self.last_change_time = time()
         self.game.in_inventory = False
 

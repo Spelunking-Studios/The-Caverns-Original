@@ -120,10 +120,18 @@ class WeaponSlashFx(Sprite):
 
         self.rect = pygame.Rect(0, 0, 1, 1)
         self.image = pygame.Surface((1, 1), pygame.SRCALPHA)
+        self._sync_rect()
+
+    def _sync_rect(self):
+        """Keep world-space bounding rect on the player so frustum culling never drops FX."""
+        half = int(self.spec["radius"] + self.spec["thickness"] + 36)
+        self.rect = pygame.Rect(0, 0, half * 2, half * 2)
+        self.rect.center = self.player.rect.center
 
     def update(self):
-        """Advance swing timer and expire once completed."""
+        """Advance swing timer, track player bounds, and expire once completed."""
         self.elapsed += self.game.dt()
+        self._sync_rect()
         if self.elapsed >= self.duration:
             self.kill()
 
@@ -247,7 +255,9 @@ class ExplosionFx(Sprite):
                 ]
             )
 
-        self.rect = pygame.Rect(0, 0, 1, 1)
+        pad = int(self.max_radius * 1.8)
+        self.rect = pygame.Rect(0, 0, pad * 2, pad * 2)
+        self.rect.center = (int(self.origin.x), int(self.origin.y))
         self.image = pygame.Surface((1, 1), pygame.SRCALPHA)
 
     def _stamp_scorch(self):

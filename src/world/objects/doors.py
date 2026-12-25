@@ -67,7 +67,9 @@ class Entrance(Sprite):
         self.groups = game.sprites
         super().__init__(self.groups)
         self.lid = obj_t.id
-        self.rect = pygame.Rect(obj_t.x, obj_t.y, obj_t.width, obj_t.height)
+        full_rect = pygame.Rect(obj_t.x, obj_t.y, obj_t.width, obj_t.height)
+        self.rect = pygame.Rect(0, 0, min(24, int(full_rect.width)), min(24, int(full_rect.height)))
+        self.rect.center = full_rect.center
         self.dump(kwargs, obj_t.properties)
 
 
@@ -133,7 +135,9 @@ class Exit(Sprite):
         self.groups = game.sprites
         super().__init__(self.groups)
         self.lid = obj_t.id
-        self.rect = pygame.Rect(obj_t.x, obj_t.y, obj_t.width, obj_t.height)
+        full_rect = pygame.Rect(obj_t.x, obj_t.y, obj_t.width, obj_t.height)
+        self.rect = pygame.Rect(0, 0, min(24, int(full_rect.width)), min(24, int(full_rect.height)))
+        self.rect.center = full_rect.center
         self.dump(kwargs, obj_t.properties)
 
     def update(self):
@@ -157,6 +161,9 @@ class CavernExit(Sprite):
         super().__init__(self.groups)
         self.lid = obj_t.id
         self.rect = pygame.Rect(obj_t.x, obj_t.y, obj_t.width, obj_t.height)
+        # Keep the visual portal large while using a tight center hitbox.
+        self.trigger_rect = pygame.Rect(0, 0, 24, 24)
+        self.trigger_rect.center = self.rect.center
         self.dump(kwargs, getattr(obj_t, "properties", {}))
         self._unlocked_visual = None
         self._prompted_sealed = False
@@ -196,7 +203,7 @@ class CavernExit(Sprite):
             base_power = 0.75 if unlocked else 0.48
             self.light.power = base_power + math.sin(now() * 0.004) * 0.08
 
-        colliding = self.rect.colliderect(self.game.player.rect)
+        colliding = self.trigger_rect.colliderect(self.game.player.rect)
         if not colliding:
             self._prompted_sealed = False
             return
