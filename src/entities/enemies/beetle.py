@@ -313,9 +313,9 @@ class Beetle(SimpleEnemy):
         if self.state != "aggro":
             self.state = "aggro"
 
-    def take_damage(self, dmg):
+    def take_damage(self, dmg, pierce=0):
         """Flash red, take damage, and aggro onto the player."""
-        super().take_damage(dmg)
+        super().take_damage(dmg, pierce=pierce)
         for animator in self.animations:
             animator.fx(HurtFx())
         self.aggravate()

@@ -116,10 +116,10 @@ class RockCreature(Beetle):
     def update_legs(self):
         """No legs to update."""
 
-    def take_damage(self, dmg):
+    def take_damage(self, dmg, pierce=0):
         """Remain invulnerable while disguised in searching state."""
         if self.state != "searching":
-            super().take_damage(dmg)
+            super().take_damage(dmg, pierce=pierce)
 
     def aggravate(self):
         """Reveal head when aggravated."""
