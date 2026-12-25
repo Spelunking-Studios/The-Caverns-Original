@@ -18,6 +18,7 @@ from src.core.config import asset, fonts, now, sound_asset  # noqa: E402
 from src.core.display import Display  # noqa: E402
 from src.core.physics import Handler  # noqa: E402
 from src.core.sprite_groups import Grouper  # noqa: E402
+from src.core.test_mode import TestModeController  # noqa: E402
 from src.entities import Player  # noqa: E402
 from src.graphics import colors  # noqa: E402
 from src.graphics.fx import FadeOut  # noqa: E402
@@ -36,11 +37,12 @@ from src.world.levels import GameMap  # noqa: E402
 class Game:
     """Top-level coordinator owning subsystems, sprites, and the main loop."""
 
-    def __init__(self):
+    def __init__(self, test_options=None):
         """Initialize pygame, load saved settings, and configure core subsystems."""
         pygame.init()
         game_input.init_joysticks()
         persistence.load_save(config.SAVE_FILE)
+        self.test_mode = TestModeController(self, test_options) if test_options else None
 
         self.mixer = audio.get_driver()
         self.mixer.set_music_volume(config.music_volume)
@@ -139,6 +141,8 @@ class Game:
             initial_progress = config.GAME_STATE.get("progress", persistence.default_progress())
 
         self.player = Player(self, saved_inventory, equipped_weapon, equipped_offhand)
+        if self.test_mode is not None:
+            self.test_mode.grant_all_items(self.player)
         self.cam = Camera(self, self.width(), self.height())
         self.progress = initial_progress
 
@@ -153,6 +157,10 @@ class Game:
 
     def run(self):
         """Run main menu, character select, and the town <-> cavern roguelite loop."""
+        if self.test_mode is not None:
+            self._run_test_mode()
+            return
+
         if not config.DEBUG:
             self.menu_loop()
 
@@ -222,9 +230,29 @@ class Game:
 
         return summary
 
+    def _run_test_mode(self):
+        """Launch straight into a sandbox cavern loop without touching real saves."""
+        self.character = self.test_mode.create_sandbox_character()
+        while True:
+            self.current_depth = self.test_mode.depth
+            self.new()
+            self.main_loop()
+            self.mixer.stop()
+            if not self.test_mode.consume_reload():
+                break
+        if self.player is not None:
+            self.player.kill()
+
     def main_loop(self):
         """Execute the active gameplay loop until self.end becomes True."""
-        if config.USE_PROCEDURAL_CAVERNS and not config.DEBUG:
+        if self.test_mode is not None and self.test_mode.room_name:
+            self.map.load_floor(room_name=self.test_mode.room_name)
+        elif self.test_mode is not None:
+            self.map.load_procedural_cavern(
+                depth=self.current_depth,
+                seed=self.test_mode.seed,
+            )
+        elif config.USE_PROCEDURAL_CAVERNS and not config.DEBUG:
             self.map.load_procedural_cavern(depth=self.current_depth)
         else:
             target_room = None if config.DEBUG else balance.room_for_depth(self.current_depth)
@@ -317,7 +345,12 @@ class Game:
                 sprite.draw(self.fg)
 
         if config.DEBUG_PHYSICS:
+            if self.test_mode is not None:
+                self.test_mode.sync_physics_transform()
             self.space.debug_draw(self.pymunk_options)
+
+        if self.test_mode is not None:
+            self.test_mode.draw_hud(self.fg)
 
         if self.show_fps:
             fps_text = fonts["caption1"].render(
@@ -325,7 +358,7 @@ class Game:
                 self.antialiasing,
                 colors.white,
             )
-            self.fg.blit(fps_text, (1100, 5))
+            self.fg.blit(fps_text, (self.width() - 80, 10))
 
         if game_input.joystick_enabled and config.DEBUG:
             pos = self.player.cursor.pos
@@ -340,6 +373,9 @@ class Game:
 
     def game_events(self):
         """Process gameplay hotkeys and check for player death."""
+        if self.test_mode is not None:
+            self.test_mode.handle_events(self.events)
+
         if (
             now() - self.last_cam_toggle >= 400
             and game_input.check_key(config.KEY_SET["toggle_cam"])
@@ -460,6 +496,8 @@ class Game:
 
     def save(self, wipe=False):
         """Write current settings and active character/legacy save to disk."""
+        if self.test_mode is not None:
+            return
         persistence.save_data(config.SAVE_FILE, self, wipe)
         if not wipe and self.character is not None:
             self.sync_character_from_run()

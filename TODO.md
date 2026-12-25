@@ -41,7 +41,7 @@ Eventual prompts for Antigravity AI
            * Queen (final bug boss, stationary spawner with phase 2)
 
 ### Dev:
-   * Create a test mode for the game so different parts can be tested more efficiently
+   * ~~Create a test mode for the game so different parts can be tested more efficiently~~
 
 ### Bugs:
    * ~~Sometimes inventory does not toggle during game~~

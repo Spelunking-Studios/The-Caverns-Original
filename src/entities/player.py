@@ -220,9 +220,11 @@ class Player(Sprite):
             if character is not None
             else balance.HEARTH_DRAIN_PER_SECOND
         )
+        test_mode = getattr(self.game, "test_mode", None)
         if (
             not getattr(self.game, "pause", False)
             and not getattr(self.game, "in_inventory", False)
+            and not (test_mode is not None and test_mode.god_mode)
         ):
             self.stats.drain_hearth(drain_rate * dt)
 
@@ -377,6 +379,9 @@ class Player(Sprite):
 
     def take_damage(self, damage):
         """Apply incoming damage if outside the post-hit invulnerability window."""
+        test_mode = getattr(self.game, "test_mode", None)
+        if test_mode is not None and test_mode.god_mode:
+            return
         if now() - self.last_hit >= self.hit_cooldown:
             self.stats._health -= damage
             self.last_hit = now()
