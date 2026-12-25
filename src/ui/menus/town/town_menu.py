@@ -29,15 +29,15 @@ class TownMenu(Menu):
         self.run()
 
     def _layout(self):
-        """Compute responsive rects for the left stats panel and right hub area."""
+        """Compute responsive rects for left stats, services, and bottom-right cavern entry."""
         width, height = self.game.width(), self.game.height()
         stats_w = min(300, max(250, int(width * 0.24)))
-        stats_rect = pygame.Rect(30, 128, stats_w, height - 246)
+        stats_rect = pygame.Rect(30, 128, stats_w, height - 224)
         right_x = stats_rect.right + 28
         right_w = width - right_x - 30
         right_cx = right_x + right_w / 2
-        cavern_w = min(520, right_w)
-        cavern_rect = pygame.Rect(int(right_cx - cavern_w / 2), 146, cavern_w, 214)
+        cavern_w = min(390, right_w)
+        cavern_rect = pygame.Rect(width - cavern_w - 30, height - 208, cavern_w, 178)
         return stats_rect, right_cx, cavern_rect
 
     def rebuild(self):
@@ -45,84 +45,84 @@ class TownMenu(Menu):
         self.comps.empty()
         self.hudlayer.empty()
         width, height = self.game.width(), self.game.height()
-        _stats_rect, right_cx, cavern_rect = self._layout()
+        stats_rect, right_cx, cavern_rect = self._layout()
         btn_gap = 28
-        btn_w = min(280, (cavern_rect.width - btn_gap) // 2 + 40)
+        btn_w = min(280, max(200, int((width - stats_rect.right - 88 - btn_gap) // 2)))
         left_x = int(right_cx - btn_w - btn_gap / 2)
-        right_x = int(right_cx + btn_gap / 2)
-        enter_w = min(340, cavern_rect.width - 40)
-
-        # Depth selector + main Enter Caverns call-to-action
-        btn_offset = min(210, cavern_rect.width // 2 - 44)
-        TownButton(
-            self.game,
-            (int(right_cx - btn_offset - 26), cavern_rect.y + 66),
-            text="-",
-            wh=(52, 48),
-            on_click=lambda: self._shift_depth(-1),
-            groups=[self.comps, self.hudlayer],
-        )
-        TownButton(
-            self.game,
-            (int(right_cx + btn_offset - 26), cavern_rect.y + 66),
-            text="+",
-            wh=(52, 48),
-            on_click=lambda: self._shift_depth(1),
-            groups=[self.comps, self.hudlayer],
-        )
-        TownButton(
-            self.game,
-            (int(right_cx - enter_w / 2), cavern_rect.y + 130),
-            text=f"Enter Caverns (Depth {self.selected_depth})",
-            wh=(enter_w, 62),
-            colors=[(46, 22, 24, 215), (74, 30, 32, 235)],
-            border_colors=[colors.coral_red, colors.orange_red],
-            text_colors=(colors.peach_rose, colors.white),
-            on_click=self._enter_cavern,
-            groups=[self.comps, self.hudlayer],
-        )
+        right_btn_x = int(right_cx + btn_gap / 2)
+        services_y = 186
 
         # Town service grid (no blacksmith, cauldron, siege/army, or town council)
-        row1_y = cavern_rect.bottom + 28
-        row2_y = row1_y + 82
         TownButton(
             self.game,
-            (left_x, row1_y),
+            (left_x, services_y),
             text="Supply Shop",
-            wh=(btn_w, 60),
+            wh=(btn_w, 64),
             on_click=self._open_shop,
             groups=[self.comps, self.hudlayer],
         )
         TownButton(
             self.game,
-            (right_x, row1_y),
+            (right_btn_x, services_y),
             text="Healer & Hearth",
-            wh=(btn_w, 60),
+            wh=(btn_w, 64),
             on_click=self._open_healer,
             groups=[self.comps, self.hudlayer],
         )
         TownButton(
             self.game,
-            (left_x, row2_y),
+            (left_x, services_y + 88),
             text="Guild & Upgrades",
-            wh=(btn_w, 60),
+            wh=(btn_w, 64),
             on_click=self._open_upgrades,
             groups=[self.comps, self.hudlayer],
         )
         TownButton(
             self.game,
-            (right_x, row2_y),
-            text="Character",
-            wh=(btn_w, 60),
+            (right_btn_x, services_y + 88),
+            text="Character & Gear",
+            wh=(btn_w, 64),
             on_click=self._open_character,
+            groups=[self.comps, self.hudlayer],
+        )
+
+        # Bottom-left corner: Switch Character
+        TownButton(
+            self.game,
+            (stats_rect.x, height - 74),
+            text="Switch Character",
+            wh=(stats_rect.width, 48),
+            on_click=self._switch_character,
+            groups=[self.comps, self.hudlayer],
+        )
+
+        # Bottom-right corner: Depth selector + Enter Caverns CTA
+        enter_w = cavern_rect.width - 36
+        TownButton(
+            self.game,
+            (cavern_rect.x + 18, cavern_rect.y + 42),
+            text="-",
+            wh=(50, 44),
+            on_click=lambda: self._shift_depth(-1),
             groups=[self.comps, self.hudlayer],
         )
         TownButton(
             self.game,
-            (width - 240, height - 74),
-            text="Switch Character",
-            wh=(204, 48),
-            on_click=self._switch_character,
+            (cavern_rect.right - 68, cavern_rect.y + 42),
+            text="+",
+            wh=(50, 44),
+            on_click=lambda: self._shift_depth(1),
+            groups=[self.comps, self.hudlayer],
+        )
+        TownButton(
+            self.game,
+            (cavern_rect.x + 18, cavern_rect.y + 98),
+            text=f"Enter Caverns (Depth {self.selected_depth})",
+            wh=(enter_w, 60),
+            colors=[(46, 22, 24, 215), (74, 30, 32, 235)],
+            border_colors=[colors.coral_red, colors.orange_red],
+            text_colors=(colors.peach_rose, colors.white),
+            on_click=self._enter_cavern,
             groups=[self.comps, self.hudlayer],
         )
 
@@ -267,7 +267,7 @@ class TownMenu(Menu):
             border_color=colors.coral_red,
         )
 
-        cavern_title = fonts["2"].render(
+        cavern_title = fonts["caption1"].render(
             "The Sealed Mountain Cavern",
             self.game.antialiasing,
             colors.peach_rose,
@@ -279,14 +279,14 @@ class TownMenu(Menu):
         )
         self.game.fg.blit(
             cavern_title,
-            cavern_title.get_rect(center=(cavern_panel.centerx, cavern_panel.y + 34)),
+            cavern_title.get_rect(center=(cavern_panel.centerx, cavern_panel.y + 22)),
         )
         self.game.fg.blit(
             depth_label,
-            depth_label.get_rect(center=(cavern_panel.centerx, cavern_panel.y + 88)),
+            depth_label.get_rect(center=(cavern_panel.centerx, cavern_panel.y + 64)),
         )
 
-        # Keep status toast centered beneath the right cavern/services area.
+        # Keep status toast cleanly visible in the middle-right area above the CTA panel.
         if self.status_message:
             msg_surf = fonts["caption1"].render(
                 self.status_message,
@@ -295,7 +295,7 @@ class TownMenu(Menu):
             )
             self.game.fg.blit(
                 msg_surf,
-                msg_surf.get_rect(center=(_right_cx, self.game.height() - 100)),
+                msg_surf.get_rect(center=(_right_cx, cavern_panel.y - 38)),
             )
         super().render()
         if self._entering_fade is not None:

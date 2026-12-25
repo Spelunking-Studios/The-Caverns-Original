@@ -33,7 +33,7 @@ class Beetle(SimpleEnemy):
         self.mask_buffer_time = 4
         self.pause = 0
         self.collision_radius = 14
-        self.alert_radius = 200
+        self.alert_radius = 400
         self.set_stats()
         if self.game.hard_mode:
             self.upgrade_stats()
@@ -140,6 +140,12 @@ class Beetle(SimpleEnemy):
         head_pos = self.chain.points[0]
         if not self.rect.collidepoint(head_pos):
             self.rect.center = (int(head_pos.x), int(head_pos.y))
+
+        # Deal contact damage if the player bumps into any body/head segment.
+        player_center = Vec(self.game.player.rect.center)
+        contact_sq = (self.collision_radius + 16) ** 2
+        if any(player_center.distance_squared_to(pt) <= contact_sq for pt in self.chain.points):
+            SimpleEnemy.deal_damage(self)
 
         # Skip expensive IK leg & animator updates for beetles well off-screen.
         cam_x, cam_y = self.game.cam.camera.topleft

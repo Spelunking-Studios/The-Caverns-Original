@@ -218,11 +218,22 @@ class CavernExit(Sprite):
                 self.game.end = True
 
             FadeOut(self.game, on_end=finish)
-        elif not unlocked and not self._prompted_sealed and self.game.player.last_hit > 0:
-            self._prompted_sealed = True
-            self.game.dialogue_screen.dialogue_from_text(
-                "The cavern exit is magically sealed. Find the Seal Key deeper inside!"
+        elif not unlocked and not self._prompted_sealed:
+            character = getattr(self.game, "character", None)
+            seen = (
+                "seen_seal_intro" in character.story_events
+                if character is not None
+                else bool(getattr(self.game, "_seal_prompt_shown", False))
             )
+            if not seen:
+                self._prompted_sealed = True
+                if character is not None:
+                    character.story_events.append("seen_seal_intro")
+                else:
+                    self.game._seal_prompt_shown = True
+                self.game.dialogue_screen.dialogue_from_text(
+                    "The cavern exit is magically sealed. Find the Seal Key deeper inside!"
+                )
 
     def kill(self):
         """Detach portal glow light when killed."""

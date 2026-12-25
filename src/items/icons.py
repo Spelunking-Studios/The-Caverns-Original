@@ -2,12 +2,9 @@
 
 import pygame
 
-RARITY_TINTS = {
-    "common": (195, 198, 206),
-    "rare": (92, 168, 255),
-    "mystic": (198, 118, 255),
-    "legendary": (255, 196, 68),
-}
+_NEUTRAL_FRAME = (138, 134, 146)
+_BOOTS_FILL = (156, 136, 114)
+_BOOTS_DARK = (86, 72, 58)
 
 MATERIAL_PALETTES = {
     "wooden": ((138, 92, 52), (182, 128, 76), (82, 52, 28)),
@@ -16,12 +13,11 @@ MATERIAL_PALETTES = {
 }
 
 
-def make_rarity_icon(base_path, rarity="common", size=32):
-    """Load an existing icon PNG and add a subtle rarity frame tint."""
+def make_rarity_icon(base_path, rarity=None, size=32):
+    """Load an existing icon PNG inside a clean uniform neutral frame."""
     surface = pygame.Surface((size, size), pygame.SRCALPHA)
-    tint = RARITY_TINTS.get(rarity, RARITY_TINTS["common"])
-    pygame.draw.rect(surface, (*tint, 44), (1, 1, size - 2, size - 2), 0, 5)
-    pygame.draw.rect(surface, (*tint, 210), (1, 1, size - 2, size - 2), 2, 5)
+    pygame.draw.rect(surface, (42, 40, 50, 140), (1, 1, size - 2, size - 2), 0, 5)
+    pygame.draw.rect(surface, (*_NEUTRAL_FRAME, 210), (1, 1, size - 2, size - 2), 2, 5)
 
     try:
         loaded = pygame.image.load(base_path)
@@ -30,21 +26,19 @@ def make_rarity_icon(base_path, rarity="common", size=32):
         inner = pygame.transform.scale(loaded, (size - 8, size - 8))
         surface.blit(inner, (4, 4))
     except (pygame.error, FileNotFoundError):
-        pygame.draw.circle(surface, tint, (size // 2, size // 2), size // 4)
+        pygame.draw.circle(surface, _NEUTRAL_FRAME, (size // 2, size // 2), size // 4)
     return surface
 
 
-def make_boots_icon(rarity="common", size=32):
-    """Draw a crisp pixel-style boot icon tinted by rarity."""
+def make_boots_icon(rarity=None, size=32):
+    """Draw a crisp pixel-style boot icon inside a uniform neutral frame."""
     surface = pygame.Surface((size, size), pygame.SRCALPHA)
-    tint = RARITY_TINTS.get(rarity, RARITY_TINTS["common"])
-    pygame.draw.rect(surface, (*tint, 40), (1, 1, size - 2, size - 2), 0, 5)
-    pygame.draw.rect(surface, (*tint, 210), (1, 1, size - 2, size - 2), 2, 5)
-    dark = tuple(max(0, c - 70) for c in tint)
+    pygame.draw.rect(surface, (42, 40, 50, 140), (1, 1, size - 2, size - 2), 0, 5)
+    pygame.draw.rect(surface, (*_NEUTRAL_FRAME, 210), (1, 1, size - 2, size - 2), 2, 5)
     boot_pts = [(10, 7), (18, 7), (18, 18), (24, 20), (24, 24), (9, 24)]
-    pygame.draw.polygon(surface, tint, boot_pts)
-    pygame.draw.polygon(surface, dark, boot_pts, 2)
-    pygame.draw.line(surface, (255, 250, 235), (12, 11), (16, 11), 2)
+    pygame.draw.polygon(surface, _BOOTS_FILL, boot_pts)
+    pygame.draw.polygon(surface, _BOOTS_DARK, boot_pts, 2)
+    pygame.draw.line(surface, (238, 226, 204), (12, 11), (16, 11), 2)
     return surface
 
 

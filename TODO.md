@@ -13,7 +13,7 @@ Prompts for Antigravity AI
 ### Questions for you:
    
 ### Backlog:
-   * 
+   * *(Idea for later)* Item that helps you find the Seal Key (compass / dowsing charm)
 ### Game Balance:
    * ~~The player's speed scales way too quickly. The items need to make the speed scale less.~~
    * ~~Player should have a little less stamina to start out with~~

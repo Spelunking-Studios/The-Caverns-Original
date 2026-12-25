@@ -8,12 +8,10 @@ class Wearable(Item):
 
     base_categories = ["wearable"]
     kind = "Generic Wearable"
-    rarity = "common"
 
     def __init__(self):
         super().__init__()
         self.stats["categories"] = ["wearable"]
-        self.stats["rarity"] = self.rarity
         self.stats["equipped"] = False
         self.stats["attack"] = {
             "damage": 1,

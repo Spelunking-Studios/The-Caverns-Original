@@ -150,12 +150,12 @@ SHOP_ITEMS = [
 # Procedural cavern settings & depth scaling
 CAVERN_TILE_SIZE = 48
 CAVERN_COLLIDER_MODE = "segments"  # "segments" (marching-squares w/ diagonals) or "rects"
-CAVERN_MIN_WIDTH = 56
-CAVERN_MIN_HEIGHT = 42
-CAVERN_MAX_WIDTH = 120
-CAVERN_MAX_HEIGHT = 90
-CAVERN_WIDTH_STEP = 8
-CAVERN_HEIGHT_STEP = 6
+CAVERN_MIN_WIDTH = 48
+CAVERN_MIN_HEIGHT = 36
+CAVERN_MAX_WIDTH = 96
+CAVERN_MAX_HEIGHT = 72
+CAVERN_WIDTH_STEP = 4
+CAVERN_HEIGHT_STEP = 3
 
 # Depth challenge rating budget controlling how many enemies spawn per cavern
 BASE_CAVERN_CHALLENGE_RATING = 8

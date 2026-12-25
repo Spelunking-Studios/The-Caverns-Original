@@ -240,7 +240,7 @@ class InventoryOverlay(Overlay):
                 pos,
                 groups=[self.item_comps],
                 iitem=item_id,
-                tooltip=(item.kind, item.stats["description"]),
+                tooltip=(item.kind, item.get_display_description()),
                 ukey=item_id,
             )
             widget.set_click_handler(self.handle_item_click)

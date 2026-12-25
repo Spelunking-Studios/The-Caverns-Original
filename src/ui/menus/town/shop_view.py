@@ -71,15 +71,15 @@ class ShopView(Menu):
                 self.game,
                 (60, height - 74),
                 text="Prev",
-                wh=(120, 48),
+                wh=(110, 48),
                 on_click=self._prev_page,
                 groups=[self.comps, self.hudlayer],
             )
             TownButton(
                 self.game,
-                (195, height - 74),
+                (290, height - 74),
                 text="Next",
-                wh=(120, 48),
+                wh=(110, 48),
                 on_click=self._next_page,
                 groups=[self.comps, self.hudlayer],
             )
@@ -159,6 +159,17 @@ class ShopView(Menu):
             )
             self.game.fg.blit(name_surf, (row_rect.x + 20, row_rect.y + 10))
             self.game.fg.blit(desc_surf, (row_rect.x + 20, row_rect.y + 42))
+
+        if self._max_page() > 0:
+            page_label = fonts["caption1"].render(
+                f"Page {self.page + 1} / {self._max_page() + 1}",
+                self.game.antialiasing,
+                colors.wheat_gold,
+            )
+            self.game.fg.blit(
+                page_label,
+                page_label.get_rect(center=(230, self.game.height() - 50)),
+            )
 
         draw_status_toast(self.game.fg, self.game, self.status_message)
         super().render()
