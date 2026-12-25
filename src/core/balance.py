@@ -147,9 +147,20 @@ SHOP_ITEMS = [
     },
 ]
 
-# Procedural cavern settings
+# Procedural cavern settings & depth scaling
 CAVERN_TILE_SIZE = 48
 CAVERN_COLLIDER_MODE = "segments"  # "segments" (marching-squares w/ diagonals) or "rects"
+CAVERN_MIN_WIDTH = 56
+CAVERN_MIN_HEIGHT = 42
+CAVERN_MAX_WIDTH = 120
+CAVERN_MAX_HEIGHT = 90
+CAVERN_WIDTH_STEP = 8
+CAVERN_HEIGHT_STEP = 6
+
+# Depth challenge rating budget controlling how many enemies spawn per cavern
+BASE_CAVERN_CHALLENGE_RATING = 8
+CHALLENGE_RATING_PER_DEPTH = 6
+MAX_CAVERN_CHALLENGE_RATING = 80
 
 # Temporary mapping from cavern depth to existing Tiled rooms when procedural mode is disabled.
 DEPTH_TO_ROOM = {
@@ -173,6 +184,23 @@ def upgrade_cost(upgrade_key, current_level):
 def xp_for_level(level):
     """Return total XP needed to advance from `level` to `level + 1`."""
     return int(BASE_XP_TO_LEVEL * (XP_LEVEL_GROWTH ** (level - 1)))
+
+
+def cavern_size_for_depth(depth):
+    """Return monotonically growing (width, height) tile dimensions for `depth`."""
+    growth = max(0, int(depth) - 1)
+    width = min(CAVERN_MAX_WIDTH, CAVERN_MIN_WIDTH + growth * CAVERN_WIDTH_STEP)
+    height = min(CAVERN_MAX_HEIGHT, CAVERN_MIN_HEIGHT + growth * CAVERN_HEIGHT_STEP)
+    return width, height
+
+
+def challenge_rating_for_depth(depth):
+    """Return the enemy challenge rating budget allocated for a cavern at `depth`."""
+    growth = max(0, int(depth) - 1)
+    return min(
+        MAX_CAVERN_CHALLENGE_RATING,
+        BASE_CAVERN_CHALLENGE_RATING + growth * CHALLENGE_RATING_PER_DEPTH,
+    )
 
 
 def room_for_depth(depth):

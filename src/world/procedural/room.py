@@ -115,6 +115,10 @@ class ProceduralRoom:
         self._build_colliders()
         self._build_wander_zones()
         self._spawn_entities()
+        print(
+            f"  Spawned {self.spawned_enemy_count} enemies "
+            f"(CR {self.challenge_rating_used}/{self.data.config.challenge_rating})"
+        )
 
         if self.start_sprite is not None:
             self.game.player.set_position(self.start_sprite.rect.center, True)
@@ -215,6 +219,9 @@ class ProceduralRoom:
         """Spawn entrance, exit portal, Seal Key, chests, campfires, fungus, and enemies."""
         rng = random.Random(self.data.seed ^ 0x1234)
         ts = self.tile_size
+        remaining_cr = self.data.config.challenge_rating
+        cr_used = 0
+        spawned_enemies = 0
 
         for marker in self.data.markers:
             cx, cy = self._tile_center(marker.tile)
@@ -273,8 +280,20 @@ class ProceduralRoom:
                 self.sprites.add(world_objects.Fungus(self.game, fungus_obj))
 
             elif marker.kind == "enemy":
+                if remaining_cr <= 0:
+                    continue
                 tier_pool = ENEMY_TIERS.get(marker.tier, ENEMY_TIERS[1])
-                enemy_cls = rng.choice(tier_pool)
+                affordable = [
+                    cls for cls in tier_pool
+                    if getattr(cls, "challenge_rating", 1) <= remaining_cr
+                ]
+                if not affordable:
+                    continue
+                enemy_cls = rng.choice(affordable)
+                enemy_cr = getattr(enemy_cls, "challenge_rating", 1)
+                remaining_cr -= enemy_cr
+                cr_used += enemy_cr
+                spawned_enemies += 1
                 enemy_obj = ObjT(
                     x=cx,
                     y=cy,
@@ -285,6 +304,9 @@ class ProceduralRoom:
                 enemy = enemy_cls(self.game, enemy_obj)
                 enemy.start()
                 self.sprites.add(enemy)
+
+        self.challenge_rating_used = cr_used
+        self.spawned_enemy_count = spawned_enemies
 
     def blit(self, img, pos, center=False):
         """Stamp death splatters or decals onto the baked cavern floor surface."""

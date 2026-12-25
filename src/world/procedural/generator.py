@@ -9,6 +9,8 @@ from dataclasses import dataclass, field, replace
 import math
 import random
 
+from src.core import balance
+
 FLOOR = 0
 WALL = 1
 
@@ -31,6 +33,7 @@ class CavernConfig:
     keep_only_largest_region: bool = False
     min_pocket_size: int = 18
     depth: int = 1
+    challenge_rating: int = 12
     enemy_count: int = 18
     chest_count: int = 3
     campfire_count: int = 1
@@ -111,7 +114,7 @@ PRESETS = [
 
 
 def config_for_depth(depth):
-    """Return a depth-scaled CavernConfig picking varied styles as depth grows."""
+    """Return a depth-scaled CavernConfig with growing size and challenge rating."""
     depth = max(1, int(depth))
     if depth % 4 == 0:
         base = PRESETS[2]  # Every 4th depth opens into a wider arena
@@ -123,16 +126,20 @@ def config_for_depth(depth):
         base = PRESETS[0]  # Balanced cavern
 
     growth = depth - 1
+    width, height = balance.cavern_size_for_depth(depth)
+    cr_budget = balance.challenge_rating_for_depth(depth)
     return replace(
         base,
         name=f"Depth {depth} ({base.name.split(': ', 1)[-1]})",
-        width=min(120, base.width + growth * 2),
-        height=min(90, base.height + growth * 2),
+        width=width,
+        height=height,
         depth=depth,
-        enemy_count=min(42, base.enemy_count + growth * 3),
-        chest_count=min(6, base.chest_count + growth // 2),
-        campfire_count=min(3, base.campfire_count + growth // 3),
-        fungus_count=min(32, base.fungus_count + growth * 2),
+        challenge_rating=cr_budget,
+        # Allow enough candidate spawn slots to fill the CR budget even with CR-1 enemies.
+        enemy_count=min(60, cr_budget),
+        chest_count=min(6, max(1, 2 + growth // 2)),
+        campfire_count=min(3, max(1, 1 + growth // 3)),
+        fungus_count=min(32, max(8, 8 + growth * 2)),
     )
 
 

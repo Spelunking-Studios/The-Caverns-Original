@@ -236,7 +236,8 @@ def _draw_sidebar(surface, data, show_heatmap, show_rects, show_contours, show_m
         TEXT_DIM,
         gap=18,
     )
-    write(f"BFS Max Dist: {data.max_distance}", TEXT_DIM, gap=26)
+    write(f"BFS Max Dist: {data.max_distance}", TEXT_DIM, gap=18)
+    write(f"CR Budget   : {cfg.challenge_rating}", ACCENT, gap=24)
 
     write("COLLIDER COUNTS", ACCENT, gap=20)
     write(f"Raw wall tiles : {data.raw_wall_tiles}", TEXT_MAIN, gap=18)
