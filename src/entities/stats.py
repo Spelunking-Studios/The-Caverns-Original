@@ -97,30 +97,33 @@ class PlayerStats(Stats):
 
     def attack(self, weapon=None):
         """Calculate (damage, is_crit) for the active weapon slot."""
-        active_weapon = weapon
-        if active_weapon is None:
-            if (
-                self.player.last_action == 2
-                and self.player.slot2 is not None
-                and hasattr(self.player.slot2, "damage")
-            ):
-                active_weapon = self.player.slot2
-            elif self.player.slot1 is not None and hasattr(self.player.slot1, "damage"):
-                active_weapon = self.player.slot1
-            elif self.player.slot2 is not None and hasattr(self.player.slot2, "damage"):
-                active_weapon = self.player.slot2
+        active_weapon = self.resolve_active_weapon(weapon)
+        attack_stats = active_weapon.stats.get("attack", {}) if active_weapon is not None else {}
 
-        base_damage = (active_weapon.damage if active_weapon is not None else 1) + self.strength / 5
+        base_weapon_dmg = active_weapon.damage if active_weapon is not None else 1
+        if attack_stats.get("_no_strength"):
+            strength_bonus = 0
+        elif attack_stats.get("_agile"):
+            # Agile weapons apply half the player's strength bonus rounded down.
+            strength_bonus = int((self.strength / 5) // 2)
+        else:
+            strength_bonus = self.strength / 5
+
+        base_damage = base_weapon_dmg + strength_bonus
         variance = getattr(active_weapon, "_variance", 0)
         atk_var = self.attack_variance + variance
 
-        if randint(0, 100) <= self.crit:
+        weapon_crit = attack_stats.get("crit", 0)
+        if 0 < weapon_crit < 1:
+            weapon_crit *= 100
+        total_crit = min(100, self.crit + weapon_crit)
+
+        if randint(1, 100) <= total_crit:
             crit = True
             multiplier = self.crit_bonus / 100
             low = max(0, int((base_damage - atk_var) * multiplier))
             high = max(low, int((base_damage + atk_var) * multiplier))
             damage = randint(low, high)
-            print("DAMN YOU HIT A CRITICAL")
         else:
             crit = False
             low = max(0, int(base_damage - atk_var))
@@ -128,6 +131,29 @@ class PlayerStats(Stats):
             damage = randint(low, high)
 
         return damage, crit
+
+    def resolve_active_weapon(self, weapon=None):
+        """Return the weapon used for the most recent player attack action."""
+        if weapon is not None:
+            return weapon
+        if (
+            self.player.last_action == 2
+            and self.player.slot2 is not None
+            and hasattr(self.player.slot2, "damage")
+        ):
+            return self.player.slot2
+        if self.player.slot1 is not None and hasattr(self.player.slot1, "damage"):
+            return self.player.slot1
+        if self.player.slot2 is not None and hasattr(self.player.slot2, "damage"):
+            return self.player.slot2
+        return None
+
+    def get_defense_piercing(self, weapon=None):
+        """Return defense-piercing rating for the active weapon."""
+        active_weapon = self.resolve_active_weapon(weapon)
+        if active_weapon is None:
+            return 0
+        return active_weapon.stats.get("attack", {}).get("_defense_piercing", 0)
 
     def change_health(self, value):
         """Modify current health, clamped between 0 and effective max health."""
@@ -176,7 +202,7 @@ class PlayerStats(Stats):
 
     @property
     def attack_variance(self):
-        return self._attack_variance
+        return self._attack_variance + self.player.inventory.get_buffs("attack_variance")
 
     @property
     def attack_speed(self):
@@ -184,11 +210,35 @@ class PlayerStats(Stats):
 
     @property
     def defense(self):
-        return self._defense
+        return self._defense + self.player.inventory.get_buffs("defense")
 
     @property
     def crit(self):
-        return self._crit
+        return self._crit + self.player.inventory.get_buffs("crit")
+
+    @property
+    def vision_bonus(self):
+        return self.player.inventory.get_buffs("vision_bonus")
+
+    @property
+    def poison_resistance(self):
+        return self.player.inventory.get_buffs("poison_resistance")
+
+    @property
+    def poison_immune(self):
+        return self.player.inventory.get_buffs("poison_immune") > 0
+
+    @property
+    def condition_resistance(self):
+        return self.player.inventory.get_buffs("condition_resistance")
+
+    @property
+    def move_slow_resistance(self):
+        return self.player.inventory.get_buffs("move_slow_resistance")
+
+    @property
+    def move_slow_immune(self):
+        return self.player.inventory.get_buffs("move_slow_immune") > 0
 
     @property
     def crit_bonus(self):

@@ -15,6 +15,7 @@ class Axe(Weapon):
         self.stats["attack"] = {
             "cooldown": 0.8,
             "damage": 20,
+            "crit": 20,
             "_variance": 1,
             "_weight": 25,
         }

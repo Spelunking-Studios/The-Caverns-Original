@@ -13,8 +13,9 @@ class Sword(Weapon):
     def __init__(self):
         super().__init__()
         self.stats["attack"] = {
-            "cooldown": 0.35,
-            "damage": 9,
+            "cooldown": 0.4,
+            "damage": 10,
+            "crit": 10,
             "_variance": 2,
             "_weight": 10,
         }

@@ -54,10 +54,11 @@ class Projectile(Sprite):
         self.update()
 
     def hit(self, enemy=None):
-        """Apply player weapon damage to `enemy` and destroy the projectile."""
+        """Apply player weapon damage (with piercing) to `enemy` and destroy projectile."""
         if enemy is not None:
             damage, is_crit = self.game.player.stats.attack()
-            enemy.take_damage(damage)
+            pierce = self.game.player.stats.get_defense_piercing()
+            enemy.take_damage(damage, pierce=pierce)
             self.game.player.combat_parts.particle(self.pos, damage, is_crit)
         self.kill()
 
@@ -224,8 +225,9 @@ class ThrowingKnife(Projectile):
         self.rect = self.image.get_rect(center=self.pos)
         self.animations.rotate_center()
         self.light = LightSource(game, self.rect, power=0.4, radius=25)
+        self.vel = 11
         self.create_physics(5, 4, self.fake_move)
-        self.lifespan = 600
+        self.lifespan = 700
         self.created = now()
 
     def update(self):
@@ -239,3 +241,40 @@ class ThrowingKnife(Projectile):
         """Remove attached light source when killed."""
         super().kill()
         self.light.kill()
+
+
+class Arrow(Projectile):
+    """Player arrow/bolt projectile sharing uniform ranged travel speed."""
+
+    _arrow_img = None
+
+    def __init__(self, game):
+        if Arrow._arrow_img is None:
+            surf = pygame.Surface((26, 8), pygame.SRCALPHA)
+            pygame.draw.line(surf, (150, 102, 58), (2, 4), (20, 4), 2)
+            pygame.draw.polygon(surf, (215, 224, 236), [(20, 1), (26, 4), (20, 7)])
+            pygame.draw.polygon(surf, (210, 82, 72), [(1, 1), (6, 4), (1, 7)])
+            Arrow._arrow_img = surf
+        target = game.get_mouse_pos() - pygame.Vector2(game.cam.apply(game.player).center)
+        super().__init__(
+            game,
+            game.player.rect.center,
+            target,
+            groups=(game.sprites, game.layer2, game.groups.p_projectiles),
+        )
+        try:
+            angle = math.degrees(math.atan2(-target.y, target.x))
+        except ValueError:
+            angle = 0
+        self.image = pygame.transform.rotate(Arrow._arrow_img, angle)
+        self.rect = self.image.get_rect(center=self.pos)
+        self.vel = 11
+        self.lifespan = 950
+        self.created = now()
+        self.create_physics(5, 4, self.fake_move)
+
+    def update(self):
+        """Advance arrow and expire after `lifespan` ms."""
+        super().update()
+        if now() - self.created >= self.lifespan:
+            self.kill()

@@ -22,6 +22,7 @@ class SimpleEnemy(Sprite):
 
         self.health = 40
         self.damage = 4
+        self.defense = 0
 
         if obj_t is not None:
             self.obj_t = obj_t
@@ -33,10 +34,12 @@ class SimpleEnemy(Sprite):
 
         super().__init__(self.groups)
 
-    def take_damage(self, dmg):
-        """Reduce health, record hit timestamp, and play hit audio."""
+    def take_damage(self, dmg, pierce=0):
+        """Reduce health after applying enemy defense minus weapon piercing."""
         self.last_hit = now()
-        self.health -= dmg
+        effective_defense = max(0, getattr(self, "defense", 0) - pierce)
+        final_damage = max(1, dmg - effective_defense) if dmg > 0 else 0
+        self.health -= final_damage
         self.game.mixer.play_fx("hit1")
 
     def deal_damage(self):

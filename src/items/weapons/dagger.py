@@ -14,7 +14,9 @@ class Dagger(Weapon):
         super().__init__()
         self.stats["attack"] = {
             "cooldown": 0.2,
-            "damage": 3,
+            "damage": 5,
+            "crit": 10,
+            "_agile": True,
             "_variance": 1,
             "_weight": 10,
             "_drain": 4,

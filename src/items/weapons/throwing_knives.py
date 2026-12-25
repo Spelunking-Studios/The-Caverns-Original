@@ -13,8 +13,10 @@ class ThrowingKnives(Weapon):
     def __init__(self):
         super().__init__()
         self.stats["attack"] = {
-            "cooldown": 0.3,
-            "damage": 4,
+            "cooldown": 0.5,
+            "damage": 3,
+            "crit": 10,
+            "_agile": True,
             "_variance": 1,
             "_ranged": True,
             "_range": True,

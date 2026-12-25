@@ -105,6 +105,8 @@ class Player(Sprite):
 
         self.attack_state = None
         self.last_action = 1
+        self.aiming = False
+        self._prev_action1 = False
         self.light = None
         self.shield = None
 
@@ -177,6 +179,9 @@ class Player(Sprite):
     def player_movement(self, body, gravity, damping, dt):
         """Pymunk velocity callback translating movement input into velocity."""
         speed = self.stats.speed * 75
+        if self.aiming:
+            # Aimed weapons ("aiming"/"knocking" condition) slow movement while drawing.
+            speed *= 0.45
         damping = 0.85
         vx, vy = 0, 0
 
@@ -232,6 +237,7 @@ class Player(Sprite):
             target_radius = (
                 balance.MIN_LIGHT_RADIUS
                 + (balance.MAX_LIGHT_RADIUS - balance.MIN_LIGHT_RADIUS) * hearth_ratio
+                + self.stats.vision_bonus
             )
             target_power = (
                 balance.MIN_LIGHT_POWER
@@ -276,12 +282,32 @@ class Player(Sprite):
             action1 = pressed[0]
             action2 = pressed[2]
 
-        if action1 and self.slot1:
-            self.last_action = 1
-            self.slot1.action(self)
+        if self.slot1 is not None and self.slot1.stats.get("attack", {}).get("_aimed"):
+            # Aimed weapons (Bow / Crossbow) slow movement while held and fire on release.
+            if action1:
+                self.aiming = True
+                self.last_action = 1
+            elif self._prev_action1:
+                self.aiming = False
+                self.last_action = 1
+                self.slot1.action(self)
+        else:
+            self.aiming = False
+            if action1 and self.slot1:
+                self.last_action = 1
+                self.slot1.action(self)
+        self._prev_action1 = action1
+
         if action2 and self.slot2:
             self.last_action = 2
             self.slot2.action(self)
+            if "shield" in self.slot2.get_categories():
+                props = self.slot2.stats.get("properties", {})
+                drain = props.get("drain_per_sec", 2.0) * self.game.dt()
+                if self.has_stamina(drain):
+                    self.use_stamina(drain)
+                elif hasattr(self.slot2, "unaction"):
+                    self.slot2.unaction(self)
         elif self.slot2 and hasattr(self.slot2, "unaction"):
             self.slot2.unaction(self)
 
@@ -321,14 +347,31 @@ class Player(Sprite):
             groups=[self.game.groups.enemies],
         )
         current_ticks = pygame.time.get_ticks()
+        pierce = self.stats.get_defense_piercing(self.slot1)
+        reach = (
+            self.slot1.stats.get("attack", {}).get("_reach", 1.0)
+            if self.slot1 is not None
+            else 1.0
+        )
+        # Extended-reach weapons (e.g., Glaive) check a forward cone past the base hit mask.
+        forward_dir = None
+        if reach > 1.0:
+            rad = math.radians(self.angle + 90)
+            forward_dir = Vector2(math.cos(rad), -math.sin(rad))
+            reach_dist = 52 * reach
+
         for enemy in nearby_enemies:
-            if (
-                hasattr(enemy, "image")
-                and pygame.sprite.collide_mask(self, enemy)
-                and current_ticks - enemy.last_hit >= 260
-            ):
+            if not hasattr(enemy, "image") or current_ticks - enemy.last_hit < 260:
+                continue
+            hit = pygame.sprite.collide_mask(self, enemy)
+            if not hit and forward_dir is not None:
+                delta = Vector2(enemy.rect.center) - Vector2(self.rect.center)
+                dist = delta.length()
+                if 0 < dist <= reach_dist and delta.normalize().dot(forward_dir) >= 0.45:
+                    hit = True
+            if hit:
                 damage, is_crit = self.stats.attack()
-                enemy.take_damage(damage)
+                enemy.take_damage(damage, pierce=pierce)
                 enemy.take_knockback(self)
                 self.combat_parts.particle(Vector2(enemy.rect.center), damage, is_crit)
 

@@ -16,7 +16,7 @@ from .doors import (
 )
 from .events import DialogueEvent, Event, VictoryEvent
 from .keys import CavernKey, Key, Key1
-from .projectiles import EnemyDart, EnemyFireball, Fireball, Projectile, ThrowingKnife
+from .projectiles import Arrow, EnemyDart, EnemyFireball, Fireball, Projectile, ThrowingKnife
 from .savepoint import SavePoint
 from .shield import Shield
 from .walls import Wall
@@ -24,6 +24,7 @@ from .zones import Zone
 from .nests import Nest
 
 __all__ = [
+    "Arrow",
     "CavernExit",
     "CavernKey",
     "Chest",

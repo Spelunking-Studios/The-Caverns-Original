@@ -13,9 +13,10 @@ class Mace(Weapon):
     def __init__(self):
         super().__init__()
         self.stats["attack"] = {
-            "cooldown": 0.5,
-            "damage": 11,
-            "crit": 0.25,
+            "cooldown": 0.4,
+            "damage": 8,
+            "crit": 25,
+            "_defense_piercing": 2,
             "_variance": 4,
             "_weight": 25,
         }
