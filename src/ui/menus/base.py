@@ -34,7 +34,8 @@ class Menu:
                 200 + 40 * math.sin(phase),
                 200 + 40 * math.sin(phase + 1.5),
             )
-            self.game.clock.tick(config.FPS)
+            dt_ms = self.game.clock.tick(config.FPS)
+            self.game.record_dt(dt_ms)
             self.game.window_events()
             self.comps.update()
             self.update()

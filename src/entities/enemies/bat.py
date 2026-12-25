@@ -94,7 +94,8 @@ class Bat(SimpleEnemy):
             to_player = self.game.player.rect.center - self.pos
             if to_player.length() > 0:
                 desired = to_player.normalize() * self.speed
-                self.vel = old_vel.lerp(desired, self.rot_speed)
+                turn_factor = 1.0 - (1.0 - self.rot_speed) ** (dt * 60.0)
+                self.vel = old_vel.lerp(desired, min(1.0, max(0.0, turn_factor)))
                 if self.change_direction():
                     self.vel.rotate_ip(5 * self.direction)
                 if self.vel.length() > 0:

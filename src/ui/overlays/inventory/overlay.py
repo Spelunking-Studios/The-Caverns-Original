@@ -45,7 +45,7 @@ class InventoryOverlay(Overlay):
         self.just_active = False
         self.iitems = {}
         self.last_change_time = 0.0
-        self.change_delay = 0.5
+        self.change_delay = 0.12
 
         self.item_comps = pygame.sprite.Group()
         self.equipment_comps = pygame.sprite.Group()
@@ -371,29 +371,37 @@ class InventoryOverlay(Overlay):
         self.render()
         self.just_active = False
 
+    def _sync_size(self):
+        """Recreate overlay surfaces if the display resolution changed."""
+        new_w, new_h = self.game.width(), self.game.height()
+        if (new_w, new_h) != (self.width, self.height):
+            self.width = new_w
+            self.height = new_h
+            self.image = pygame.Surface((new_w, new_h), pygame.SRCALPHA).convert_alpha()
+            self.base_image = pygame.Surface((new_w, new_h), pygame.SRCALPHA).convert_alpha()
+            self.rect = pygame.Rect(0, 0, new_w, new_h)
+            for comp in list(self.comps):
+                comp.kill()
+            self.load_comps()
+
     def can_activate(self):
         """Return True if the open/close cooldown delay has elapsed."""
         return time() - self.last_change_time >= self.change_delay
 
     def activate(self):
-        """Open the inventory overlay and ensure game state matches."""
-        if not self.can_activate():
-            return
+        """Open the inventory overlay and keep game state synchronized."""
+        self._sync_size()
         self.last_change_time = time()
         super().activate()
-        if not self.game.in_inventory:
-            print("\x1b[93mWarning: game's inventory overlay was not open. Opening it...\x1b[0m")
-            self.game.open_inventory()
+        self.game.in_inventory = True
         self.just_active = True
         self.render_base()
 
     def deactivate(self):
-        """Close the inventory overlay and ensure game state matches."""
+        """Close the inventory overlay and keep game state synchronized."""
         super().deactivate()
         self.last_change_time = time()
-        if self.game.in_inventory:
-            print("\x1b[93mWarning: game's inventory overlay was not closed. Closing it...\x1b[0m")
-            self.game.close_inventory()
+        self.game.in_inventory = False
 
     def render(self):
         """Composite the base panel and any hovered item tooltip."""

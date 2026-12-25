@@ -57,6 +57,9 @@ class Game:
         self.last_reset = now()
         self.last_cam_toggle = now()
         self.current_fps = 0
+        self.max_dt = 0.05
+        self._frame_dt = 1.0 / config.FPS
+        self._physics_accumulator = 0.0
         self.show_fps = config.SHOW_FPS
         self.joystick_disabled = config.joystick_disabled
         self.loading_screen_shown_before = config.LOADING_SCREEN_SHOWN_BEFORE
@@ -102,6 +105,7 @@ class Game:
         # Physics engine
         self.space = pymunk.Space()
         self.space.damping = 0.0002
+        self._physics_accumulator = 0.0
         self.handler = Handler(self)
         self.pymunk_options = pymunk.pygame_util.DrawOptions(self.bg)
         self.pymunk_options.transform = pymunk.Transform.translation(0, 0)
@@ -233,10 +237,11 @@ class Game:
         self.display.set_ambient_lighting((10, 10, 10))
 
         while not self.end:
-            dt = self.clock.tick(config.FPS)
+            dt_ms = self.clock.tick(config.FPS)
+            self.record_dt(dt_ms)
             self.fg.fill((0, 0, 0, 0))
             self.window_events()
-            self.update(dt)
+            self.update(dt_ms)
 
     def update(self, dt):
         """Advance simulation, handle inputs, and render one frame."""
@@ -248,7 +253,14 @@ class Game:
             self.i_sprites.update()
             self.game_events()
         else:
-            self.space.step(1 / config.FPS)
+            fixed_dt = 1.0 / config.FPS
+            self._physics_accumulator = min(
+                self._physics_accumulator + self._frame_dt,
+                fixed_dt * 4,
+            )
+            while self._physics_accumulator >= fixed_dt:
+                self.space.step(fixed_dt)
+                self._physics_accumulator -= fixed_dt
             self.sprites.update()
             self.layer3.update()
             self.game_events()
@@ -336,7 +348,10 @@ class Game:
             self.last_cam_toggle = now()
 
         if (
-            game_input.check_key(config.KEY_SET["inventory"])
+            any(
+                ev.type == pygame.KEYDOWN and ev.key == config.KEY_SET["inventory"]
+                for ev in self.events
+            )
             and self.inventory_overlay.can_activate()
         ):
             self.toggle_inventory()
@@ -479,6 +494,8 @@ class Game:
             elif event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
                 if self.display.full_screen:
                     self.display.toggle_fullscreen()
+                elif self.in_inventory:
+                    self.close_inventory()
                 else:
                     self.toggle_pause()
 
@@ -491,13 +508,18 @@ class Game:
         """Return the mouse position adjusted for display offset."""
         return pygame.Vector2(pygame.mouse.get_pos()) - self.display.get_offset()
 
+    def record_dt(self, dt_ms):
+        """Store clamped frame delta time in seconds from `clock.tick()` milliseconds."""
+        seconds = max(0.0, dt_ms * 0.001)
+        self._frame_dt = min(seconds, self.max_dt)
+
     def dt(self):
-        """Return the last frame duration in seconds."""
-        return self.clock.get_time() * 0.001
+        """Return the clamped last frame duration in seconds."""
+        return self._frame_dt
 
     def dt2(self):
-        """Return the last frame duration scaled relative to 60 FPS."""
-        return self.clock.get_time() * 0.06
+        """Return the clamped last frame duration scaled relative to 60 FPS."""
+        return self._frame_dt * 60.0
 
     def toggle_cam(self):
         """Toggle camera focus target."""

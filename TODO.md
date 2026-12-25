@@ -44,8 +44,8 @@ Eventual prompts for Antigravity AI
    * Create a test mode for the game so different parts can be tested more efficiently
 
 ### Bugs:
-   * fix menus when you switch screen resolution - ensure everything stays on screen and is in roughly the same place
-   * fix delta time implementation
+   * ~~Sometimes inventory does not toggle during game~~
+   * ~~fix menus when you switch screen resolution - ensure everything stays on screen and is in roughly the same place~~
 
 ### Menu:
    * ~~Change town screen to show player stats on left panel~~

@@ -188,7 +188,7 @@ class Player(Sprite):
         self.using_stamina = False
         if self.stats.stamina > 1 and game_input.check_key("sprint"):
             speed *= self.stats.sprint_multiplier
-            self.stats._stamina -= 0.2
+            self.stats._stamina = max(0.0, self.stats._stamina - 12.0 * dt)
             self.using_stamina = True
         if game_input.check_key("up"):
             vy -= 1

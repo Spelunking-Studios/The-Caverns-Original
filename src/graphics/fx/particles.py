@@ -47,10 +47,11 @@ class Particle(Sprite):
 
     def update(self):
         """Move, shrink, re-render, and expire the particle."""
-        self.pos += self.direction * self.speed * self.game.dt2()
-        self.speed *= self.drag
+        dt2 = self.game.dt2()
+        self.pos += self.direction * self.speed * dt2
+        self.speed *= self.drag ** dt2
         self.rect.center = (self.pos.x, self.pos.y)
-        self.radius -= self.shrink
+        self.radius -= self.shrink * dt2
         self.render()
         if pygame.time.get_ticks() - self.init >= self.life:
             self.kill()
@@ -74,8 +75,9 @@ class NumParticle(Particle):
 
     def update(self):
         """Drift with drag and expire once lifetime completes."""
-        self.pos += self.direction * self.speed
-        self.speed *= self.drag
+        dt2 = self.game.dt2()
+        self.pos += self.direction * self.speed * dt2
+        self.speed *= self.drag ** dt2
         self.rect.center = (self.pos.x, self.pos.y)
         self.render()
         if pygame.time.get_ticks() - self.init >= self.life:

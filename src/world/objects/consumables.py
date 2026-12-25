@@ -116,7 +116,7 @@ class GoldCoin(Sprite):
             return
 
         if dist <= self.magnet_radius and dist > 0.0:
-            dt = max(0.001, min(self.game.dt(), 0.05))
+            dt = max(0.001, self.game.dt())
             proximity = 1.0 - (dist / self.magnet_radius)
             target_speed = 110.0 + proximity * (self.max_pull_speed - 110.0)
             self.pull_speed = max(self.pull_speed, target_speed)
