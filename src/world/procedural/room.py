@@ -62,6 +62,13 @@ ENEMY_TIERS = {
     3: (enemies.RockCreature, enemies.FireBeetle, enemies.SilverBeetle, enemies.DemonBat),
 }
 
+# Early depths exclude BoomBugs and Demon Bats so newcomers face fairer encounters.
+EARLY_ENEMY_TIERS = {
+    1: (enemies.Beetle, enemies.Bat),
+    2: (enemies.FireBeetle, enemies.SilverBeetle),
+    3: (enemies.RockCreature, enemies.FireBeetle, enemies.SilverBeetle),
+}
+
 
 class ProceduralWallBody(Sprite):
     """Holds static pymunk shapes for a procedural cavern so cleanup removes them cleanly."""
@@ -310,7 +317,8 @@ class ProceduralRoom:
             elif marker.kind == "enemy":
                 if remaining_cr <= 0:
                     continue
-                tier_pool = ENEMY_TIERS.get(marker.tier, ENEMY_TIERS[1])
+                tier_table = EARLY_ENEMY_TIERS if self.depth <= 2 else ENEMY_TIERS
+                tier_pool = tier_table.get(marker.tier, tier_table[1])
                 affordable = [
                     cls for cls in tier_pool
                     if getattr(cls, "challenge_rating", 1) <= remaining_cr

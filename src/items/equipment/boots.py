@@ -32,7 +32,7 @@ class BootsSpeed(Boots):
             "A curious pair of army issued boots inscribed with a gold symbol of Lugus"
         )
         self.stats["buffs"] = {
-            "speed": 10,
+            "speed": 4,
             "stamina_max": 10,
         }
         self.set_image(asset("items", "equipment", "gloves_of_strength.png"))
@@ -49,8 +49,8 @@ class BootsOfSpeed(Boots):
 
     def __init__(self):
         super().__init__()
-        self.stats["description"] = "Increases movement speed (+8)."
-        self.stats["buffs"] = {"speed": 8}
+        self.stats["description"] = "Increases movement speed (+3)."
+        self.stats["buffs"] = {"speed": 3}
         self._apply_rarity_icon()
 
 
@@ -91,8 +91,8 @@ class AgileBoots(Boots):
 
     def __init__(self):
         super().__init__()
-        self.stats["description"] = "Greatly increases movement speed (+16)."
-        self.stats["buffs"] = {"speed": 16}
+        self.stats["description"] = "Greatly increases movement speed (+6)."
+        self.stats["buffs"] = {"speed": 6}
         self._apply_rarity_icon()
 
 
@@ -134,9 +134,9 @@ class AdventurerBoots(Boots):
     def __init__(self):
         super().__init__()
         self.stats["description"] = (
-            "The staple of any true adventurer. Increases speed (+12) and defense (+4)."
+            "The staple of any true adventurer. Increases speed (+5) and defense (+4)."
         )
-        self.stats["buffs"] = {"speed": 12, "defense": 4}
+        self.stats["buffs"] = {"speed": 5, "defense": 4}
         self._apply_rarity_icon()
 
 
@@ -152,11 +152,11 @@ class SwiftstepSandals(Boots):
     def __init__(self):
         super().__init__()
         self.stats["description"] = (
-            "Winged sandals letting you skim above the stone. Greatly increases speed (+24) "
+            "Winged sandals letting you skim above the stone. Greatly increases speed (+9) "
             "and grants immunity to movement-limiting conditions."
         )
         self.stats["buffs"] = {
-            "speed": 24,
+            "speed": 9,
             "move_slow_immune": 1,
             "move_slow_resistance": 100,
         }

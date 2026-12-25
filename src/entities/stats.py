@@ -77,8 +77,8 @@ class PlayerStats(Stats):
                 super().__init__(
                     _health=30,
                     _health_max=30,
-                    _stamina=50,
-                    _stamina_max=50,
+                    _stamina=35,
+                    _stamina_max=35,
                     _hearth=100,
                     _hearth_max=100,
                     _strength=10,

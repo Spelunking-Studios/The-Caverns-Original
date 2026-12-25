@@ -5,7 +5,7 @@ STARTING_GOLD = 50
 STARTING_DEPTH = 1
 STARTING_STATS = {
     "health_max": 30,
-    "stamina_max": 50,
+    "stamina_max": 35,
     "strength": 10,
     "speed": 30,
     "hearth_max": 100,
@@ -43,7 +43,7 @@ STAT_UPGRADE_AMOUNTS = {
     "health_max": 10,
     "stamina_max": 10,
     "strength": 2,
-    "speed": 5,
+    "speed": 2,
     "hearth_max": 20,
     "crit": 2,
 }
