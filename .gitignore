@@ -22,6 +22,9 @@
 !build.sh
 !build.macos.sh
 !build.bat
+!The Caverns.spec
+!.github/
+!.github/**/*
 !The-Caverns.code-workspace
 !TODO.md
 !README.md

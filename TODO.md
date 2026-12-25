@@ -67,7 +67,7 @@ Eventual prompts for Antigravity AI
        * Mace
 
 ### Build:
-   * Add build support for MacOs
+   * ~~Add build support for MacOs~~
 
 ### Optimization:
    * Do you see any options for making things more modular?

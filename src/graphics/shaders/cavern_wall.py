@@ -7,8 +7,18 @@ import moderngl
 import numpy as np
 import pygame
 
+from src.core import config
+
 _SHADER_DIR = os.path.dirname(os.path.realpath(__file__))
 _CAVERN_WALL_FRAG_PATH = os.path.join(_SHADER_DIR, "cavern_wall.frag")
+if not os.path.isfile(_CAVERN_WALL_FRAG_PATH):
+    _CAVERN_WALL_FRAG_PATH = os.path.join(
+        config.BASE_PATH,
+        "src",
+        "graphics",
+        "shaders",
+        "cavern_wall.frag",
+    )
 
 _FULLSCREEN_VERT = """
 #version 330 core

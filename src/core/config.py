@@ -2,6 +2,7 @@
 
 import os
 import platform
+import sys
 
 import pygame
 
@@ -36,13 +37,16 @@ class DebugState:
 
 
 IS_COMPILED = False
-try:
-    BASE_PATH = __nuitka_binary_dir  # type: ignore[name-defined]  # noqa: F821
+if "__nuitka_binary_dir" in globals():
+    BASE_PATH = os.path.normpath(globals()["__nuitka_binary_dir"])
     IS_COMPILED = True
-except NameError:
-    BASE_PATH = os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "..")
-finally:
-    BASE_PATH = os.path.normpath(BASE_PATH)
+elif getattr(sys, "frozen", False):
+    BASE_PATH = os.path.normpath(getattr(sys, "_MEIPASS", os.path.dirname(sys.executable)))
+    IS_COMPILED = True
+else:
+    BASE_PATH = os.path.normpath(
+        os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "..")
+    )
 
 ASSETS_PATH = os.path.join(BASE_PATH, "assets")
 
@@ -52,14 +56,25 @@ def _resolve_save_file():
     if not IS_COMPILED:
         return os.path.join(BASE_PATH, "game.store")
 
-    if platform.system() == "Linux":
+    system = platform.system()
+    if system == "Darwin":
+        directory = os.path.join(
+            os.path.expanduser("~"),
+            "Library",
+            "Application Support",
+            "The Caverns",
+        )
+    elif system == "Linux":
         config_root = os.environ.get(
-            "XDG_CONFIG_DIR",
-            os.path.join(os.environ["HOME"], ".config"),
+            "XDG_CONFIG_HOME",
+            os.environ.get(
+                "XDG_CONFIG_DIR",
+                os.path.join(os.path.expanduser("~"), ".config"),
+            ),
         )
         directory = os.path.join(config_root, "The Caverns")
     else:
-        directory = os.path.join(os.getenv("APPDATA", BASE_PATH), "theCaverns")
+        directory = os.path.join(os.getenv("APPDATA", os.path.expanduser("~")), "theCaverns")
 
     os.makedirs(directory, exist_ok=True)
     return os.path.join(directory, "game.store")

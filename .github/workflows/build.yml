@@ -1,0 +1,102 @@
+name: Build & Lint
+
+on:
+  push:
+    branches: [main, antigravity]
+    tags: ["v*"]
+  pull_request:
+    branches: [main, antigravity]
+  workflow_dispatch:
+
+jobs:
+  lint:
+    name: Flake8 Lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python and sync dependencies
+        run: uv sync --frozen --group dev
+
+      - name: Run flake8
+        run: uv run python -m flake8 --count --statistics src tests main.py
+
+  build-macos:
+    name: Build macOS (.app)
+    needs: lint
+    runs-on: macos-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python and sync dependencies
+        run: uv sync --frozen --group dev
+
+      - name: Build macOS app bundle
+        run: |
+          chmod +x build.macos.sh
+          ./build.macos.sh
+
+      - name: Upload macOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: The-Caverns-macOS
+          path: dist/The-Caverns-macOS.zip
+          if-no-files-found: error
+
+  build-linux:
+    name: Build Linux
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python and sync dependencies
+        run: uv sync --frozen --group dev
+
+      - name: Build Linux executable
+        run: uv run pyinstaller "The Caverns.spec" --noconfirm
+
+      - name: Upload Linux artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: The-Caverns-Linux
+          path: dist/The Caverns
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build-macos, build-linux]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Create Release and attach builds
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            artifacts/The-Caverns-macOS/The-Caverns-macOS.zip
+            artifacts/The-Caverns-Linux/The Caverns
