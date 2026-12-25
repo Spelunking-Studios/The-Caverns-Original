@@ -25,7 +25,8 @@ def game_over(game):
     )
 
     while True:
-        game.clock.tick(config.FPS)
+        dt_ms = game.clock.tick(config.FPS)
+        game.record_dt(dt_ms)
         game.window_events()
         game.refresh()
 
@@ -43,7 +44,7 @@ def game_over(game):
             colors.yellow,
         )
         game.fg.blit(title_text, (50, 50))
-        game.fg.blit(score_text, (800, 70))
+        game.fg.blit(score_text, score_text.get_rect(topright=(game.width() - 50, 62)))
         game.display.update(None, game.fg)
 
 
@@ -58,10 +59,12 @@ def victory_loop(game):
     game.mixer.play_fx("yay")
 
     while True:
-        game.clock.tick(config.FPS)
+        dt_ms = game.clock.tick(config.FPS)
+        game.record_dt(dt_ms)
         game.window_events()
         game.refresh()
 
-        game.fg.blit(subtitle_text, (800, 370))
-        game.fg.blit(title_text, (game.width() / 2 - title_text.get_width() / 2, 30))
+        cx = game.width() / 2
+        game.fg.blit(title_text, title_text.get_rect(midtop=(cx, 30)))
+        game.fg.blit(subtitle_text, subtitle_text.get_rect(center=(cx, game.height() * 0.52)))
         game.display.update(game.bg, game.fg)

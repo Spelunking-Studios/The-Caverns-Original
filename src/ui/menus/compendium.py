@@ -25,9 +25,9 @@ class CompendiumMenu(Menu):
         super().__init__(game)
         self.return_button = ImageButton(
             game,
-            (game.width() - 240, 70),
+            (game.width() - 236, 36),
             text="Return",
-            center=True,
+            wh=(200, 56),
             groups=[self.comps, self.hudlayer],
         )
         self.comps.add(

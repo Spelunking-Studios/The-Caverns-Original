@@ -89,22 +89,39 @@ def main(game, loading_screen_on=False):
         colors=[colors.yellow, colors.white],
     )
 
-    center_x = game.width() / 2
-    settings_button.rect.centerx = center_x - settings_button.rect.width / 2 - 10
-    credits_button.rect.centerx = center_x + credits_button.rect.width / 2 + 10
-    primary_comps = pygame.sprite.Group(start_button, instructions_button)
-    for comp in primary_comps:
-        comp.rect.centerx = center_x
-
     sword_img = pygame.transform.scale(pygame.image.load(asset("screens/part_one.png")), (440, 100))
-    sword_rect = sword_img.get_rect(y=170, centerx=center_x + 8)
     title = pygame.image.load(asset("objects/TheCaverns2.png"))
     title.set_colorkey((255, 255, 255))
-    title_rect = title.get_rect(y=-80, centerx=center_x)
+    primary_comps = pygame.sprite.Group(start_button, instructions_button)
+
+    def layout_menu():
+        width, height = game.width(), game.height()
+        cx = width / 2
+        start_button.rect.center = (cx, int(height * 0.48))
+        instructions_button.rect.center = (cx, int(height * 0.62))
+        row_y = int(height * 0.76)
+        settings_button.rect.center = (cx - settings_button.rect.width / 2 - 12, row_y)
+        credits_button.rect.center = (cx + credits_button.rect.width / 2 + 12, row_y)
+        if skip_button is not None:
+            skip_button.rect.center = (cx, height - 88)
+        for idx, line in enumerate(loading_text):
+            line.rect.centerx = cx
+            line.rect.y = int(height * 0.08) + idx * 42
+        return (
+            title.get_rect(y=max(-80, int(height * 0.02) - 80), centerx=cx),
+            sword_img.get_rect(y=int(height * 0.24), centerx=cx + 8),
+        )
+
+    last_size = game.size()
+    title_rect, sword_rect = layout_menu()
 
     transition_speed = 0.001
     while True:
-        game.clock.tick(config.FPS)
+        dt_ms = game.clock.tick(config.FPS)
+        game.record_dt(dt_ms)
+        if game.size() != last_size:
+            last_size = game.size()
+            title_rect, sword_rect = layout_menu()
         game.window_events()
         game.refresh(bg_surface)
 
@@ -131,6 +148,8 @@ def main(game, loading_screen_on=False):
                 break
             if settings_button.clicked:
                 SettingsMenu(game)
+                last_size = game.size()
+                title_rect, sword_rect = layout_menu()
                 settings_button.reset()
             if instructions_button.clicked:
                 CompendiumMenu(game)
@@ -140,13 +159,14 @@ def main(game, loading_screen_on=False):
                 credits_button.reset()
         else:
             count = min(int(loading_lines_shown), len(loading_text))
+            alpha_step = 60.0 * game.dt()
             for i in range(count):
                 line = loading_text[i]
                 game.fg.blit(line.image, line)
-                line.image.set_alpha(min(255, line.image.get_alpha() + 1))
+                line.image.set_alpha(min(255, int(line.image.get_alpha() + alpha_step)))
 
             if loading_lines_shown < len(loading_text):
-                loading_lines_shown += 0.005
+                loading_lines_shown += 0.30 * game.dt()
 
             skip_button.update()
             if int(loading_lines_shown) >= len(loading_text) and skip_button.text != "Continue":

@@ -15,9 +15,9 @@ class CreditsMenu(Menu):
         super().__init__(game)
         self.return_button = ImageButton(
             game,
-            (0, game.height() - 100),
+            (game.width() / 2 - 100, game.height() - 100),
             text="Return",
-            center=True,
+            wh=(200, 56),
             colors=[colors.yellow, colors.white],
             groups=[self.comps, self.hudlayer],
         )
