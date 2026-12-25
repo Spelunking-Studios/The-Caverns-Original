@@ -27,6 +27,9 @@ class ThrowingKnives(Weapon):
         self.make_description()
 
     def _player_attack(self, player):
+        from src.graphics.fx import WeaponSlashFx
+
+        WeaponSlashFx(player.game, player, self, style="throwing_knives")
         projectile_cls = player.game.get_prefab("ThrowingKnife")
         if projectile_cls:
             projectile_cls(player.game)

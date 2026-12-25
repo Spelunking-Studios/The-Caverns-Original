@@ -1,5 +1,7 @@
 """Segmented Beetle enemy driven by pymunk pin joints and IK legs."""
 
+import random
+
 import pygame
 from pygame import Vector2 as Vec
 
@@ -45,9 +47,16 @@ class Beetle(SimpleEnemy):
 
     @classmethod
     def get_splatter_image(cls):
-        """Lazily load and cache the death splatter surface for this class."""
+        """Load, normalize to crisp 2x pixel scale (56x56), and cache the splatter surface."""
         if cls.splatter_asset not in cls._splatter_cache:
-            cls._splatter_cache[cls.splatter_asset] = pygame.image.load(asset(cls.splatter_asset))
+            raw = pygame.image.load(asset(cls.splatter_asset))
+            if pygame.display.get_surface() is not None:
+                raw = raw.convert_alpha()
+            # Normalize mismatched 96x96 / 128x128 assets to fine 2x art pixels.
+            native = pygame.transform.smoothscale(raw, (28, 28))
+            crisp = pygame.transform.scale(native, (56, 56))
+            crisp.set_alpha(205)
+            cls._splatter_cache[cls.splatter_asset] = crisp
         return cls._splatter_cache[cls.splatter_asset]
 
     def start(self):
@@ -332,8 +341,13 @@ class Beetle(SimpleEnemy):
                 ball.body.apply_impulse_at_local_point(tuple(diff), (0, 0))
 
     def splat(self, light=True):
-        """Stamp death splatter onto the room floor and optionally add a glow light."""
-        self.game.map.floor.room.blit(self.get_splatter_image(), self.rect.center, True)
+        """Stamp a rotated, normalized death splatter onto the room floor."""
+        base = self.get_splatter_image()
+        angle = random.uniform(0.0, 360.0)
+        scale = random.uniform(0.85, 1.15)
+        stamp = pygame.transform.rotozoom(base, angle, scale)
+        stamp.set_alpha(205)
+        self.game.map.floor.room.blit(stamp, self.rect.center, True)
         if light:
             LightSource(self.game, self.rect, radius=self.splat_radius, power=self.splat_power)
 

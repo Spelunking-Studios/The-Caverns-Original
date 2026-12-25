@@ -5,7 +5,7 @@ from pygame import Vector2 as Vec
 
 from src.core.config import asset
 from src.graphics import Animator, colors
-from src.graphics.fx import SlowGlowParticles
+from src.graphics.fx import ExplosionFx, SlowGlowParticles
 from src.util import distance, print_stats
 
 from .enemy import SimpleEnemy
@@ -65,13 +65,19 @@ class BoomBug(SimpleEnemy):
         self.image = self.animations.get_image()
 
     def boom(self):
-        """Deal explosion damage, knock the player back, and remove self."""
+        """Deal explosion damage, spawn blast FX, knock the player back, and remove self."""
+        ExplosionFx(self.game, self.body.position, radius=76.0, particle_count=26)
         super().deal_damage()
         diff = Vec(self.game.player.body.position) - Vec(self.body.position)
         if diff.length() > 0:
             diff.scale_to_length(self.boom_power)
             self.game.player.body.apply_impulse_at_local_point(tuple(diff), (0, 0))
         self.kill()
+
+    def death(self):
+        """Trigger a smaller explosion burst when killed before detonating."""
+        ExplosionFx(self.game, self.body.position, radius=56.0, particle_count=18)
+        super().death()
 
     def movement(self, body, gravity, damping, dt):
         """Steer toward the player while inside `charge_range`."""

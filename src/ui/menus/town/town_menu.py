@@ -21,6 +21,7 @@ class TownMenu(Menu):
         super().__init__(game)
         self.action = None
         self.selected_depth = game.character.depth
+        self._entering_fade = None
         self.status_message = status_message or "Your Hearth is restored in the warmth of town."
         game.character.restore_hearth()
         game.save_manager.save(game.character)
@@ -212,8 +213,17 @@ class TownMenu(Menu):
         self.rebuild()
 
     def _enter_cavern(self):
-        self.action = ("enter_cavern", self.selected_depth)
-        self.running = False
+        if self._entering_fade is None:
+            self._entering_fade = 0.0
+
+    def update(self):
+        """Fade smoothly to black when descending into the caverns."""
+        if self._entering_fade is None:
+            return
+        self._entering_fade += 520.0 * self.game.dt()
+        if self._entering_fade >= 255.0:
+            self.action = ("enter_cavern", self.selected_depth)
+            self.running = False
 
     def _open_shop(self):
         ShopView(self.game)
@@ -288,3 +298,8 @@ class TownMenu(Menu):
                 msg_surf.get_rect(center=(_right_cx, self.game.height() - 100)),
             )
         super().render()
+        if self._entering_fade is not None:
+            veil = pygame.Surface(self.game.size())
+            veil.fill((0, 0, 0))
+            veil.set_alpha(min(255, int(self._entering_fade)))
+            self.game.fg.blit(veil, (0, 0))

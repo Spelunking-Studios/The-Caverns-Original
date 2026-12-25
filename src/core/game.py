@@ -21,7 +21,7 @@ from src.core.sprite_groups import Grouper  # noqa: E402
 from src.core.test_mode import TestModeController  # noqa: E402
 from src.entities import Player  # noqa: E402
 from src.graphics import colors  # noqa: E402
-from src.graphics.fx import FadeOut  # noqa: E402
+from src.graphics.fx import FadeIn, FadeOut  # noqa: E402
 from src.ui import hud, menus  # noqa: E402
 from src.ui.overlays import (  # noqa: E402
     DialogueOverlay,
@@ -263,6 +263,7 @@ class Game:
             sprite.start()
 
         self.display.set_ambient_lighting((10, 10, 10))
+        FadeIn(self, speed=6.5)
 
         while not self.end:
             dt_ms = self.clock.tick(config.FPS)

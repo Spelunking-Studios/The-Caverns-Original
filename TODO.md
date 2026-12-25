@@ -53,18 +53,18 @@ Eventual prompts for Antigravity AI
    * Improve Title screen
 
 ### Graphics:
-   * Effects
-       * Weapon slice
-       * Explosion particles (like on boombug)
-   * Menu transitions
-       * Fade into loading caverns.
-   * Improve splats (weird resolution)
+   * ~~Effects~~
+       * ~~Weapon slice~~
+       * ~~Explosion particles (like on boombug)~~
+   * ~~Menu transitions~~
+       * ~~Fade into loading caverns.~~
+   * ~~Improve splats (weird resolution)~~
    * ~~Coin - make smaller and have collecting effect so it floats over to player in proximity~~
-   * Add animation
-       * Sword
-       * Throwing Knives
-       * Axe
-       * Mace
+   * ~~Add animation~~
+       * ~~Sword~~
+       * ~~Throwing Knives~~
+       * ~~Axe~~
+       * ~~Mace~~
 
 ### Build:
    * ~~Add build support for MacOs~~

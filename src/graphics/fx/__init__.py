@@ -1,5 +1,6 @@
 """Screen transitions and particle effect controllers."""
 
+from .combat_fx import ExplosionFx, WeaponSlashFx, weapon_style_from_item
 from .fades import FadeIn, FadeOut
 from .fast_particles import (
     FlameParticles,
@@ -13,6 +14,7 @@ from .shockwave import ShockwaveController
 
 __all__ = [
     "CombatParticles",
+    "ExplosionFx",
     "FadeIn",
     "FadeOut",
     "FlameParticles",
@@ -25,4 +27,6 @@ __all__ = [
     "PlayerParticles",
     "ShockwaveController",
     "SlowGlowParticles",
+    "WeaponSlashFx",
+    "weapon_style_from_item",
 ]

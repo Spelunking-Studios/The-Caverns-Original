@@ -13,7 +13,7 @@ from src.core.config import asset, now
 from src.core.physics import CollisionType, PLAYER_GROUP
 from src.entities.stats import PlayerStats
 from src.graphics import HurtFx, LightSource, PlayerAnimation, Sprite, colors
-from src.graphics.fx import CombatParticles, PlayerParticles
+from src.graphics.fx import CombatParticles, PlayerParticles, WeaponSlashFx
 from src.items.inventory import Inventory
 from src.world.objects import Chest, Shield, Wall
 
@@ -325,6 +325,7 @@ class Player(Sprite):
                     self.animations.set_mode("hit", 30)
                     self.mask_state = "hit_mask"
                 self.attack_state = None
+                WeaponSlashFx(self.game, self, self.slot1)
                 self.game.mixer.play_fx("swing")
                 self.use_stamina(drain)
 
