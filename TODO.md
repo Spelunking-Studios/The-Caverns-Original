@@ -20,8 +20,25 @@ Eventual prompts for Antigravity AI
    * 
 
 ### Game Content:
-   * Create every item outlined in the original game design spec document with appropriate stats. This is a google doc in docs/Caverns Ideas.docx. The only pertinent information in this doc are the following tabs: Equipment, Weapons, Shields, Bugs. Please make that content except bugs (see below). 
-   * From the Game spec document, there are a couple bugs outlined. If you could copy hte names of the bugs below this line in the TODO document then that would be handy because I think they should be done one ata time with fine tuning before progressing on. 
+   * ~~Create every item outlined in the original game design spec document with appropriate stats. This is a google doc in docs/Caverns Ideas.docx. The only pertinent information in this doc are the following tabs: Equipment, Weapons, Shields, Bugs. Please make that content except bugs (see below).~~
+   * ~~From the Game spec document, there are a couple bugs outlined. If you could copy hte names of the bugs below this line in the TODO document then that would be handy because I think they should be done one ata time with fine tuning before progressing on.~~
+       * **Variants / Species:**
+           * Standard Bug (HP 30, DMG 5, Atk 1.0s, Spd 20, Def 0)
+           * Fast Bug (HP 20, DMG 3, Atk 0.6s, Spd 25, Def 0 — skinnier, faster)
+           * Tanky Bug (HP 40, DMG 10, Atk 1.6s, Spd 15, Def 2 — larger, heavier)
+           * Toxic Bug (HP 30, DMG 5, Atk 1.3s, Spd 20/15, Def 0 — debuff, ranged or hit-and-run)
+           * Support Bug *(concept)* — fast red bug buffing other bugs
+           * Camouflage Bug *(concept)* — blends in like rock, ambushes player
+           * Horned Bug *(concept)* — charge-up triceratops dash attack with knockback
+       * **Cave Creatures:**
+           * Boom Bug (one-hit kill, dashes and explodes on contact)
+           * Tentakill (wall ambusher using FABRIK; grabs/damages, vanishes when hit)
+       * **Bosses:**
+           * Big Boi
+           * Tail
+           * Holes
+           * Segmented
+           * Queen (final bug boss, stationary spawner with phase 2)
 
 ### Dev:
    * Create a test mode for the game so different parts can be tested more efficiently
