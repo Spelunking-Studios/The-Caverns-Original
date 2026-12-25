@@ -167,7 +167,7 @@ class Player(Sprite):
 
     def start(self):
         """Initialize objects that depend on the room being loaded."""
-        self.light = LightSource(self.game, pygame.Rect(0, 0, 20, 20))
+        self.light = LightSource(self.game, self.rect.copy())
         self.shield = Shield(self.game)
 
     def load_animations(self):

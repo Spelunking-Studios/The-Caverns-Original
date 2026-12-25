@@ -94,7 +94,7 @@ class Fireball(Projectile):
     def update(self):
         """Move fireball, sync light position, and animate."""
         super().update()
-        self.light.rect.center = self.rect.center
+        self.light.pos = pygame.Vector2(self.rect.center)
         self.animations.update()
 
     def kill(self):

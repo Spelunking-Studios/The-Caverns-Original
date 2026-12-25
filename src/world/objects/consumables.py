@@ -36,8 +36,8 @@ class Fungus(Consumable):
         super().__init__(game, obj_t, **kwargs)
         self.image = Fungus._image
         self.rect.size = self.image.get_size()
-        self.light = LightSource(game, self.rect, default_size=True)
-        self.light.rect.center = self.rect.center
+        self.light = LightSource(game, self.rect.copy(), default_size=True)
+        self.light.pos = pygame.Vector2(self.rect.center)
 
     def interact(self):
         """Heal the player by 10 HP."""

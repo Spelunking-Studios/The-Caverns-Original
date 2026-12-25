@@ -11,8 +11,8 @@ class StatHud(Hud):
     """Framed overlay panel showing player health, strength, speed, damage, and crit."""
 
     def __init__(self, game, **kwargs):
-        self.t_width = 10
-        self.t_height = 6
+        self.t_width = 11
+        self.t_height = 9
         self.tile_size = 32
         self.text = ""
         self.border = True
@@ -45,12 +45,14 @@ class StatHud(Hud):
         if character is not None:
             key_status = "Found" if getattr(self.game, "has_cavern_key", False) else "Sealed"
             new_text = (
-                f"{character.name}  Lv.{character.level}  "
+                f"{character.name}  Lv.{character.level}\n "
                 f"Depth {getattr(self.game, 'current_depth', character.depth)}\n"
-                f"Health = {health_value}  Hearth = {int(stats.hearth)}\n"
-                f"Gold = {character.gold}  XP = {character.xp}/{character.xp_to_next_level}\n"
-                f"Strength = {stats.strength}  Dmg = {damage}  Key: {key_status}\n"
-                f"Speed = {round(stats.speed)}  Crit = {stats.crit}%"
+                f"Health = {health_value}\n"
+                f"Hearth = {int(stats.hearth)}\n"
+                f"Gold = {character.gold}\n"
+                f"XP = {character.xp}/{character.xp_to_next_level}\n"
+                f"Strength = {stats.strength}\nDmg = {damage}\nKey: {key_status}\n"
+                f"Speed = {round(stats.speed)}\nCrit = {stats.crit}%"
             )
         else:
             new_text = (

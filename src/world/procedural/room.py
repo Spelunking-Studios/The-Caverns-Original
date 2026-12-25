@@ -5,7 +5,7 @@ import random
 import pygame
 import pymunk
 
-from src.core import balance
+from src.core import balance, config
 from src.core.physics import CollisionType
 from src.entities import enemies
 from src.graphics.sprite import Sprite
@@ -108,7 +108,9 @@ class ProceduralRoom:
         self.height = self.config.height * self.tile_size
         self.level_size = (self.width, self.height)
         self.rect = pygame.Rect(0, 0, self.width, self.height)
-        self.image = bake_cavern_surface(self.data, tile_size=self.tile_size)
+        self.image = self._bake_terrain()
+        if pygame.display.get_surface() is not None:
+            self.image = self.image.convert()
 
         self._build_colliders()
         self._build_wander_zones()
@@ -120,6 +122,26 @@ class ProceduralRoom:
             self.game.player.set_position((self.width / 2, self.height / 2), True)
 
         self.loaded = True
+
+    def _bake_terrain(self):
+        """Bake cavern terrain using the GLSL pixel shader, falling back to CPU."""
+        if config.USE_CAVERN_SHADER:
+            try:
+                from src.graphics.shaders import render_cavern_with_shader
+
+                # Share the live lighting engine GL context when available.
+                display = getattr(self.game, "display", None)
+                engine = getattr(display, "light_engine", None)
+                gl_ctx = getattr(engine, "ctx", None)
+                return render_cavern_with_shader(
+                    self.data,
+                    tile_size=self.tile_size,
+                    pixel_scale=config.CAVERN_PIXEL_SCALE,
+                    ctx=gl_ctx,
+                )
+            except Exception as exc:
+                print(f"Cavern shader unavailable ({exc}); falling back to CPU renderer.")
+        return bake_cavern_surface(self.data, tile_size=self.tile_size)
 
     def _build_colliders(self):
         """Register static pymunk wall colliders using merged rects or boundary segments."""
@@ -134,7 +156,7 @@ class ProceduralRoom:
                     static_body,
                     (x1 * ts, y1 * ts),
                     (x2 * ts, y2 * ts),
-                    radius=1.0,
+                    radius=2.0,
                 )
                 shape.friction = 0.5
                 shape.collision_type = CollisionType.WALL

@@ -149,7 +149,7 @@ SHOP_ITEMS = [
 
 # Procedural cavern settings
 CAVERN_TILE_SIZE = 48
-CAVERN_COLLIDER_MODE = "rects"  # "rects" (greedy-merged boxes) or "segments" (boundary edges)
+CAVERN_COLLIDER_MODE = "segments"  # "segments" (marching-squares w/ diagonals) or "rects"
 
 # Temporary mapping from cavern depth to existing Tiled rooms when procedural mode is disabled.
 DEPTH_TO_ROOM = {

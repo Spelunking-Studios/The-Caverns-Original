@@ -93,4 +93,6 @@ def bake_cavern_surface(data, tile_size=48):
                     y2 = y1 + rng.randint(-6, 6)
                     pygame.draw.line(surface, CRACK_COLOR, (x1, y1), (x2, y2), 1)
 
+    if pygame.display.get_surface() is not None:
+        return surface.convert()
     return surface

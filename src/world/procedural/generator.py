@@ -159,7 +159,9 @@ class CavernData:
     key_tile: tuple[int, int]
     markers: list[SpawnMarker] = field(default_factory=list)
     merged_rects: list[tuple[int, int, int, int]] = field(default_factory=list)
-    boundary_segments: list[tuple[tuple[int, int], tuple[int, int]]] = field(default_factory=list)
+    boundary_segments: list[tuple[tuple[float, float], tuple[float, float]]] = field(
+        default_factory=list
+    )
     floor_count: int = 0
     wall_count: int = 0
     raw_wall_tiles: int = 0
@@ -435,50 +437,98 @@ def _merge_wall_rects(grid):
     return rects
 
 
+# Marching squares lookup in doubled integer coords (half-tile precision).
+# Corners: TL=8 (0,0), TR=4 (2,0), BR=2 (2,2), BL=1 (0,2)
+# Midpoints: T=(1,0), R=(2,1), B=(1,2), L=(0,1)
+_MS_T = (1, 0)
+_MS_R = (2, 1)
+_MS_B = (1, 2)
+_MS_L = (0, 1)
+_MARCHING_SQUARES_EDGES = {
+    0: (),
+    1: ((_MS_L, _MS_B),),
+    2: ((_MS_B, _MS_R),),
+    3: ((_MS_L, _MS_R),),
+    4: ((_MS_T, _MS_R),),
+    5: ((_MS_L, _MS_T), (_MS_B, _MS_R)),
+    6: ((_MS_T, _MS_B),),
+    7: ((_MS_L, _MS_T),),
+    8: ((_MS_L, _MS_T),),
+    9: ((_MS_T, _MS_B),),
+    10: ((_MS_L, _MS_B), (_MS_T, _MS_R)),
+    11: ((_MS_T, _MS_R),),
+    12: ((_MS_L, _MS_R),),
+    13: ((_MS_B, _MS_R),),
+    14: ((_MS_L, _MS_B),),
+    15: (),
+}
+
+
+def _merge_collinear_segments(raw_segments):
+    """Merge adjacent collinear segments given in exact integer coordinates."""
+    grouped = {}
+    for p1, p2 in raw_segments:
+        if p1 > p2:
+            p1, p2 = p2, p1
+        dx = p2[0] - p1[0]
+        dy = p2[1] - p1[1]
+        if dx == 0 and dy == 0:
+            continue
+        divisor = math.gcd(abs(dx), abs(dy))
+        direction = (dx // divisor, dy // divisor)
+        # Canonical line offset (signed perpendicular distance) groups collinear edges.
+        normal_key = (direction[0], direction[1], direction[0] * p1[1] - direction[1] * p1[0])
+        grouped.setdefault(normal_key, []).append((p1, p2))
+
+    merged = []
+    for (dir_x, dir_y, _offset), segs in grouped.items():
+        # Sort along the line's direction vector and merge touching/overlapping runs.
+        segs.sort(key=lambda seg: (seg[0][0] * dir_x + seg[0][1] * dir_y))
+        cur_start, cur_end = segs[0]
+        cur_end_proj = cur_end[0] * dir_x + cur_end[1] * dir_y
+        for start, end in segs[1:]:
+            start_proj = start[0] * dir_x + start[1] * dir_y
+            end_proj = end[0] * dir_x + end[1] * dir_y
+            if start_proj <= cur_end_proj:
+                if end_proj > cur_end_proj:
+                    cur_end = end
+                    cur_end_proj = end_proj
+            else:
+                merged.append((cur_start, cur_end))
+                cur_start, cur_end = start, end
+                cur_end_proj = end_proj
+        merged.append((cur_start, cur_end))
+
+    return merged
+
+
 def _extract_boundary_segments(grid):
-    """Extract and merge collinear exposed floor/wall boundary edges."""
+    """Extract merged horizontal, vertical, and 45-degree diagonal wall contours."""
     height = len(grid)
     width = len(grid[0])
-    horiz_rows = {}
-    vert_cols = {}
+    raw_doubled = []
 
-    for y in range(height):
-        for x in range(width):
-            if grid[y][x] != FLOOR:
+    for y in range(height - 1):
+        row = grid[y]
+        next_row = grid[y + 1]
+        # Offset by +1 in doubled coords to align cell corners with tile centers (+0.5).
+        base_y = y * 2 + 1
+        for x in range(width - 1):
+            mask = (
+                (8 if row[x] == WALL else 0)
+                | (4 if row[x + 1] == WALL else 0)
+                | (2 if next_row[x + 1] == WALL else 0)
+                | (1 if next_row[x] == WALL else 0)
+            )
+            edges = _MARCHING_SQUARES_EDGES[mask]
+            if not edges:
                 continue
-            if y == 0 or grid[y - 1][x] == WALL:
-                horiz_rows.setdefault((y, -1), []).append(x)
-            if y == height - 1 or grid[y + 1][x] == WALL:
-                horiz_rows.setdefault((y + 1, 1), []).append(x)
-            if x == 0 or grid[y][x - 1] == WALL:
-                vert_cols.setdefault((x, -1), []).append(y)
-            if x == width - 1 or grid[y][x + 1] == WALL:
-                vert_cols.setdefault((x + 1, 1), []).append(y)
+            base_x = x * 2 + 1
+            for (ax, ay), (bx, by) in edges:
+                raw_doubled.append(((base_x + ax, base_y + ay), (base_x + bx, base_y + by)))
 
-    segments = []
-    for (row_y, _side), xs in horiz_rows.items():
-        xs.sort()
-        start = prev = xs[0]
-        for x in xs[1:]:
-            if x == prev + 1:
-                prev = x
-            else:
-                segments.append(((start, row_y), (prev + 1, row_y)))
-                start = prev = x
-        segments.append(((start, row_y), (prev + 1, row_y)))
-
-    for (col_x, _side), ys in vert_cols.items():
-        ys.sort()
-        start = prev = ys[0]
-        for y in ys[1:]:
-            if y == prev + 1:
-                prev = y
-            else:
-                segments.append(((col_x, start), (col_x, prev + 1)))
-                start = prev = y
-        segments.append(((col_x, start), (col_x, prev + 1)))
-
-    return segments
+    merged_doubled = _merge_collinear_segments(raw_doubled)
+    return [((x1 * 0.5, y1 * 0.5), (x2 * 0.5, y2 * 0.5)) for (x1, y1), (x2, y2) in merged_doubled]
 
 
 def _place_markers(grid, distances, entrance, cfg, rng):

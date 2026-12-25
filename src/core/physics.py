@@ -143,6 +143,7 @@ class Chain:
         self.collision_type = CollisionType.ENEMY
         self.balls = []
         self.joints = []
+        self.points = []
 
         for key, value in kwargs.items():
             setattr(self, key, value)
@@ -171,14 +172,18 @@ class Chain:
             )
             self.joints.append(joint)
             self.game.space.add(joint)
+        self.points = [ball.body.position for ball in self.balls]
 
     def get_points(self):
-        """Return the world position of each segment body."""
-        return [ball.body.position for ball in self.balls]
+        """Return the cached world position of each segment body (refresh via update())."""
+        if not self.points:
+            self.points = [ball.body.position for ball in self.balls]
+        return self.points
 
     def update(self):
-        """Recompute polar angles between consecutive segments."""
-        points = self.get_points()
+        """Cache segment positions and recompute polar angles between consecutive segments."""
+        points = [ball.body.position for ball in self.balls]
+        self.points = points
         for i in range(1, len(points)):
             delta = points[i] - points[i - 1]
             self.chain_angles[i] = Vec(delta).as_polar()[1]

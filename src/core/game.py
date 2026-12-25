@@ -49,7 +49,7 @@ class Game:
 
         self.display = Display(self)
         self.clock = pygame.time.Clock()
-        self.bg = pygame.Surface(self.display.resolution, pygame.SRCALPHA)
+        self.bg = pygame.Surface(self.display.resolution)
         self.fg = pygame.Surface(self.bg.get_size(), pygame.SRCALPHA)
         self.events = []
 
@@ -234,7 +234,7 @@ class Game:
 
         while not self.end:
             dt = self.clock.tick(config.FPS)
-            self.refresh()
+            self.fg.fill((0, 0, 0, 0))
             self.window_events()
             self.update(dt)
 
@@ -259,12 +259,39 @@ class Game:
         pygame.display.set_caption(f"{config.TITLE} {self.current_fps}")
 
     def render(self):
-        """Draw world layers, FX, HUD, overlays, and optional debug overlays."""
-        self.bg.blit(self.map.floor.room.image, self.cam.apply(self.map.floor.room))
+        """Draw visible viewport slice of world, FX, HUD, overlays, and debug layers."""
+        room = self.map.floor.room
+        cam_x, cam_y = self.cam.camera.topleft
+        win_w, win_h = self.width(), self.height()
 
+        # Blit only the visible screen slice of the large cavern surface.
+        src_x = max(0, -cam_x)
+        src_y = max(0, -cam_y)
+        dest_x = max(0, cam_x)
+        dest_y = max(0, cam_y)
+        copy_w = min(room.width - src_x, win_w - dest_x)
+        copy_h = min(room.height - src_y, win_h - dest_y)
+        if copy_w < win_w or copy_h < win_h:
+            self.bg.fill((0, 0, 0))
+        if copy_w > 0 and copy_h > 0:
+            self.bg.blit(
+                room.image,
+                (dest_x, dest_y),
+                (src_x, src_y, copy_w, copy_h),
+            )
+
+        # Frustum-cull world sprites outside the camera viewport.
+        # Multi-segment entities (Beetle chains, GrabPlant) perform their own bounds check.
+        cull_rect = pygame.Rect(-cam_x - 160, -cam_y - 160, win_w + 320, win_h + 320)
+        apply_rect = self.cam.apply_rect
         for layer in self.rend_layers:
             for sprite in layer:
-                sprite.draw(self.bg, self.cam.apply_rect)
+                if hasattr(sprite, "chain") or hasattr(sprite, "points"):
+                    sprite.draw(self.bg, apply_rect)
+                    continue
+                rect = getattr(sprite, "rect", None)
+                if rect is None or cull_rect.colliderect(rect):
+                    sprite.draw(self.bg, apply_rect)
 
         for effect in self.fx_layer:
             self.bg.blit(effect.image, effect.rect)

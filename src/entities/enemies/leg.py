@@ -2,7 +2,6 @@
 
 import math
 
-import numpy as np
 import pygame
 from pygame import Vector2 as Vec
 
@@ -15,8 +14,11 @@ class Leg:
 
     def __init__(self, length, width=3, leg_range=22):
         self.length = length
+        self._sign = 1 if length >= 0 else -1
+        self._segment_distances = (abs(length), abs(length))
         self.speed = 2
         self.range = leg_range
+        self.range_sq = leg_range * leg_range
         self.start = Vec(0, 0)
         self.target = Vec(0, 0)
         self.focus = Vec(150, -200)
@@ -33,10 +35,14 @@ class Leg:
         self.start = start
         segment = Vec(self.length, 0)
         self.points = [
-            start,
-            start + segment.rotate(np.sign(self.length) * 45),
+            start.copy(),
+            start + segment.rotate(self._sign * 45),
             start + Vec(math.sqrt(2) * self.length, 0),
         ]
+        self._segment_distances = (
+            self.points[1].distance_to(self.points[0]),
+            self.points[2].distance_to(self.points[1]),
+        )
 
     def update(self, start, target, direction, phase=0, bend=1):
         """Step IK solver and step the foot back toward `target` when overextended."""
@@ -44,42 +50,64 @@ class Leg:
             self.build(start)
             self.built = True
         elif self.phase > phase:
-            offset = start - self.start
-            for point in self.points:
-                point += offset
-            self.start = start
+            ox = start.x - self.start.x
+            oy = start.y - self.start.y
+            p0, p1, p2 = self.points[0], self.points[1], self.points[2]
+            p0.x += ox
+            p0.y += oy
+            p1.x += ox
+            p1.y += oy
+            p2.x += ox
+            p2.y += oy
+            self.start.x = start.x
+            self.start.y = start.y
 
-            fabrik(self.points, self.target)
+            fabrik(self.points, self.target, self._segment_distances)
             self.fix_bend()
 
+            dx = target.x - self.target.x
+            dy = target.y - self.target.y
+            dist_sq = dx * dx + dy * dy
             if self.return_mode:
-                delta = target - self.target
-                if delta.length() > 0:
-                    self.target += delta.normalize() * self.speed
-                if self.target.distance_to(target) < 1:
+                if dist_sq < 1.0:
                     self.return_mode = False
-            elif self.target.distance_to(target) > self.range:
+                else:
+                    inv = self.speed / (dist_sq ** 0.5)
+                    self.target.x += dx * inv
+                    self.target.y += dy * inv
+            elif dist_sq > self.range_sq:
                 self.return_mode = True
         else:
-            self.target = target
-            offset = start - self.start
+            self.target.x = target.x
+            self.target.y = target.y
+            ox = start.x - self.start.x
+            oy = start.y - self.start.y
             for point in self.points:
-                point += offset
-            self.start = start
+                point.x += ox
+                point.y += oy
+            self.start.x = start.x
+            self.start.y = start.y
         self.phase += 1
 
     def fix_bend(self):
-        """Reflect the knee joint if it bends toward the wrong side."""
-        perpendicular = (self.points[0] - self.points[2]).rotate(90)
-        if np.sign(perpendicular.dot(self.points[0] - self.points[1])) != np.sign(self.length):
-            knee = self.points[1] - self.points[0]
-            axis = (self.points[0] - self.points[2]).normalize()
-            axis_dot = axis.dot(axis)
-            if axis_dot != 0:
-                self.points[1] = 2 * (knee.dot(axis) / axis_dot) * axis - knee + self.points[0]
+        """Reflect the knee joint if it bends toward the wrong side (no numpy overhead)."""
+        p0, p1, p2 = self.points[0], self.points[1], self.points[2]
+        vx = p0.x - p2.x
+        vy = p0.y - p2.y
+        # 2D cross product / rotated dot product avoids allocating Vector2 or calling np.sign.
+        side_dot = (-vy) * (p0.x - p1.x) + vx * (p0.y - p1.y)
+        side_sign = 1 if side_dot > 0 else (-1 if side_dot < 0 else 0)
+        if side_sign != self._sign:
+            axis_len_sq = vx * vx + vy * vy
+            if axis_len_sq > 1e-6:
+                kx = p1.x - p0.x
+                ky = p1.y - p0.y
+                proj = 2.0 * (kx * vx + ky * vy) / axis_len_sq
+                p1.x = proj * vx - kx + p0.x
+                p1.y = proj * vy - ky + p0.y
 
     def draw(self, surf, transform=lambda rect: rect):
-        """Draw leg segments as anti-aliased lines."""
+        """Draw leg segments as solid lines."""
         for i in range(1, len(self.points)):
             prev_rect = pygame.Rect(*self.points[i - 1], 1, 1)
             cur_rect = pygame.Rect(*self.points[i], 1, 1)

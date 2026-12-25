@@ -32,22 +32,35 @@ class LightSource(Sprite):
                 obj_or_rect.height,
             )
 
+        self.pos = pygame.Vector2(self.rect.center)
+        screen_pos = (
+            self.game.cam.apply_tuple(self.pos)
+            if getattr(self.game, "cam", None) is not None
+            else self.rect.center
+        )
         self.point_light = pl2d.PointLight(
-            self.rect.center,
+            screen_pos,
             power=self.power,
             radius=self.radius,
         )
         self.point_light.set_color(*self.color)
         self.game.display.add_light(self.point_light)
-        self.pos = pygame.Vector2(self.rect.center)
 
     def resize_wh(self, width, height=None):
         """Placeholder hook for resizing lights."""
 
     def update(self):
-        """Sync the point light position and power with the camera."""
-        self.point_light.position = self.game.cam.apply_tuple(self.pos)
+        """Sync the point light position, power, and off-screen visibility with the camera."""
+        sx, sy = self.game.cam.apply_tuple(self.pos)
+        self.point_light.position = (sx, sy)
         self.point_light.power = self.power
+        margin = self.radius + 64
+        visible = (
+            -margin <= sx <= self.game.width() + margin
+            and -margin <= sy <= self.game.height() + margin
+        )
+        if hasattr(self.point_light, "enabled"):
+            self.point_light.enabled = visible
 
     def kill(self):
         """Detach the point light from the lighting engine and kill the sprite."""

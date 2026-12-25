@@ -222,18 +222,22 @@ class Animator:
                     self.frame_x = 0
                     if self.mode in self.callbacks:
                         self.callbacks[self.mode]()
-            image = sheet.get_image(self.frame_x, 0, self.tile_size, self.tile_size)
-            if self.scale_x != 1 or self.scale_y != 1:
-                size = (
-                    int(self.tile_size * self.scale_x),
-                    int(self.tile_size * self.scale_y),
-                )
-                image = pygame.transform.scale(image, size)
-            self.image = image
+                image = sheet.get_image(self.frame_x, 0, self.tile_size, self.tile_size)
+                if self.scale_x != 1 or self.scale_y != 1:
+                    size = (
+                        int(self.tile_size * self.scale_x),
+                        int(self.tile_size * self.scale_y),
+                    )
+                    image = pygame.transform.scale(image, size)
+                self.base_frame = image
+            if not hasattr(self, "base_frame"):
+                self.base_frame = sheet.get_image(self.frame_x, 0, self.tile_size, self.tile_size)
+            self.image = self.base_frame
 
         for transform in self.transforms:
             self.image = transform(self.image)
-        self.update_fx()
+        if self.image_effects:
+            self.update_fx()
 
     def scale(self, x, y=None):
         """Set animation output scale factors."""
@@ -271,9 +275,12 @@ class Animator:
                 print(f"Mode '{mode}' does not exist for this sprite")
             self.frame_x = 0
             self.tile_size = self.img_sheet[self.mode].height
+            self.base_frame = self.get_first_frame()
 
     def get_image(self):
-        """Return a copy of the current frame with all attached effects applied."""
+        """Return current frame, copying only when image effects must be applied."""
+        if not self.image_effects:
+            return self.image
         img = self.image.copy()
         for effect in self.image_effects:
             effect.apply(img)

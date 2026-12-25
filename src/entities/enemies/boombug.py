@@ -50,6 +50,7 @@ class BoomBug(SimpleEnemy):
         self.image = self.animations.get_first_frame()
         self.rect = pygame.Rect(self.obj_t.x, self.obj_t.y, *self.image.get_size())
         self.particles = SlowGlowParticles(self.game, color=colors.wheat_gold, speed=0.5)
+        self.particles.position = self.rect.center
 
     def update(self):
         """Sync position, trigger detonation when close, and update animation."""

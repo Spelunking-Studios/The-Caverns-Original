@@ -18,7 +18,7 @@ class DialogueOverlay(Sprite):
         super().__init__(game.overlayer)
         self.components = pygame.sprite.Group()
         self.text = []
-        self.active = True
+        self.active = False
         self.rect = pygame.Rect(0, 0, self.game.width(), self.game.height())
         self.image = pygame.Surface(self.rect.size, pygame.SRCALPHA).convert_alpha()
         self.load_components()

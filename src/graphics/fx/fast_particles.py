@@ -200,7 +200,7 @@ class SlowGlowParticles(GlowParticles):
         x, y = self.position
         light = LightEffect(
             self.game,
-            pygame.Rect(0, 0, 10, 10),
+            pygame.Rect(int(x) - 5, int(y) - 5, 10, 10),
             power=self.brightness,
             radius=50,
             color=self.color,

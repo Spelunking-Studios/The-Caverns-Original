@@ -67,7 +67,7 @@ class SavePoint(Sprite):
         if not self.lit:
             self.light = LightSource(
                 self.game,
-                self.obj_t,
+                self.rect.copy(),
                 power=self.light_base_power,
                 color=colors.amber,
                 radius=800,

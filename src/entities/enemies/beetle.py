@@ -122,14 +122,27 @@ class Beetle(SimpleEnemy):
         self.travel = 2.2
 
     def update(self):
-        """Update IK legs, physics chain angles, AI state, and segment animators."""
+        """Update physics chain angles, AI state, and (when visible) IK legs/animators."""
         super().update()
-        self.update_legs()
         self.chain.update()
         self.get_state()
 
-        for animator in self.animations:
-            animator.update()
+        # Keep head position mirrored in self.rect so culling/queries never stick at (0, 0).
+        head_pos = self.chain.points[0]
+        if not self.rect.collidepoint(head_pos):
+            self.rect.center = (int(head_pos.x), int(head_pos.y))
+
+        # Skip expensive IK leg & animator updates for beetles well off-screen.
+        cam_x, cam_y = self.game.cam.camera.topleft
+        screen_x = head_pos.x + cam_x
+        screen_y = head_pos.y + cam_y
+        if (
+            -240 <= screen_x <= self.game.width() + 240
+            and -240 <= screen_y <= self.game.height() + 240
+        ):
+            self.update_legs()
+            for animator in self.animations:
+                animator.update()
 
     def get_state(self):
         """Transition between searching, aggro, and attack states."""
@@ -209,7 +222,7 @@ class Beetle(SimpleEnemy):
     def update_legs(self):
         """Compute mount and desired foot targets for each pair of legs."""
         leg_index = 0
-        for seg_idx, point in enumerate(self.chain.get_points()):
+        for seg_idx, point in enumerate(self.chain.points):
             center = Vec(point)
             angle = self.angle if leg_index == 0 else self.chain.chain_angles[seg_idx] + 180
             forward = Vec(1, 0).rotate(angle) * 10
@@ -253,14 +266,11 @@ class Beetle(SimpleEnemy):
 
     def draw(self, surf, transform=None):
         """Render legs and rotated body segments, then refresh collision mask surface."""
-        chain_points = self.chain.get_points()
-        screen_head = self.game.cam.apply_vec(chain_points[0])
-        if (
-            screen_head.x < -200
-            or screen_head.x > self.game.width() + 200
-            or screen_head.y < -200
-            or screen_head.y > self.game.height() + 200
-        ):
+        chain_points = self.chain.points
+        cam_x, cam_y = self.game.cam.camera.topleft
+        sx = chain_points[0].x + cam_x
+        sy = chain_points[0].y + cam_y
+        if sx < -200 or sx > self.game.width() + 200 or sy < -200 or sy > self.game.height() + 200:
             return
 
         for leg in self.legs:
