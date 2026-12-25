@@ -87,26 +87,45 @@ class GoldCoin(Sprite):
         super().__init__(self.groups)
 
         if GoldCoin._image is None:
-            GoldCoin._image = make_gold_icon(24)
+            GoldCoin._image = make_gold_icon(14)
         self.amount = int(amount)
         self.dump(kwargs, getattr(obj_t, "properties", {}))
         self.image = GoldCoin._image
-        self.rect = self.image.get_rect(center=(obj_t.x, obj_t.y))
-        self.pickup_radius = 42
+        self.pos = pygame.Vector2(obj_t.x, obj_t.y)
+        self.rect = self.image.get_rect(center=(int(self.pos.x), int(self.pos.y)))
+        self.magnet_radius = 150.0
+        self.pickup_radius = 22.0
+        self.pull_speed = 0.0
+        self.max_pull_speed = 520.0
         self.light = LightSource(
             game,
             self.rect.copy(),
-            power=0.35,
-            radius=55,
+            power=0.30,
+            radius=38,
             color=colors.wheat_gold,
         )
 
     def update(self):
-        """Auto-collect gold when the player walks within pickup range."""
+        """Pull coin smoothly toward the player when nearby and collect on arrival."""
         player_center = pygame.Vector2(self.game.player.rect.center)
-        coin_center = pygame.Vector2(self.rect.center)
-        if player_center.distance_to(coin_center) <= self.pickup_radius:
+        offset = player_center - self.pos
+        dist = offset.length()
+
+        if dist <= self.pickup_radius:
             self.interact()
+            return
+
+        if dist <= self.magnet_radius and dist > 0.0:
+            dt = max(0.001, min(self.game.dt(), 0.05))
+            proximity = 1.0 - (dist / self.magnet_radius)
+            target_speed = 110.0 + proximity * (self.max_pull_speed - 110.0)
+            self.pull_speed = max(self.pull_speed, target_speed)
+            step = min(dist, self.pull_speed * dt)
+            self.pos += offset.normalize() * step
+            self.rect.center = (int(self.pos.x), int(self.pos.y))
+            self.light.pos = self.pos.copy()
+        else:
+            self.pull_speed = 0.0
 
     def interact(self):
         """Award the coin's gold (with guild multiplier) and remove the pickup."""
