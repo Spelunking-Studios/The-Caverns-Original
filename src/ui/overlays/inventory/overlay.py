@@ -334,6 +334,10 @@ class InventoryOverlay(Overlay):
             entry.equip(self.game)
             self._assign_equipment_preview(categories, entry.renderable)
             self.regenerate_equipment_comps()
+        elif "consumable" in categories and hasattr(entry, "consume"):
+            if entry.consume(player):
+                player.inventory.remove_item(item_id)
+                self._refresh_after_equip()
         elif "note" in categories:
             self.game.dialogue_screen.dialogue_from_text(entry.get_text())
 

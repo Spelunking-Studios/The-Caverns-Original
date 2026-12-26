@@ -36,7 +36,7 @@ from .gold import Gold
 from .inventory import Inventory  # noqa: F401
 from .item import Item
 from .note import Note
-from .potion import DangerousPotion
+from .potion import DangerousPotion, HealingPotion
 from .shield import (
     ALL_SHIELDS,
     IronBuckler,
@@ -99,6 +99,7 @@ __all__ = [
     "GlovesStrength",
     "Gold",
     "GreatSword",
+    "HealingPotion",
     "IronBuckler",
     "IronHeater",
     "IronKite",

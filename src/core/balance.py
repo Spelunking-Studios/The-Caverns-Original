@@ -92,6 +92,13 @@ TOWN_UPGRADES = {
 # Purchasable items mapped to class names exported by `src.items`.
 SHOP_ITEMS = [
     {
+        "item_class": "HealingPotion",
+        "name": "Healing Potion",
+        "cost": 20,
+        "repeatable": True,
+        "description": "Consumable tonic. Click in inventory to restore +25 HP.",
+    },
+    {
         "item_class": "Sword",
         "name": "Sword",
         "cost": 45,
@@ -201,6 +208,21 @@ def challenge_rating_for_depth(depth):
         MAX_CAVERN_CHALLENGE_RATING,
         BASE_CAVERN_CHALLENGE_RATING + growth * CHALLENGE_RATING_PER_DEPTH,
     )
+
+
+def hearth_light_factor(ratio):
+    """Return nonlinear light intensity [0, 1] from linear Hearth ratio [0, 1].
+
+    Keeps the player's light bright and steady until Hearth falls to 25% or lower,
+    then sharply dims toward minimum visibility as the flame gutters out.
+    """
+    ratio = max(0.0, min(1.0, float(ratio)))
+    threshold = 0.25
+    steady_floor = 0.82
+    if ratio >= threshold:
+        t = (ratio - threshold) / (1.0 - threshold)
+        return steady_floor + (1.0 - steady_floor) * t
+    return steady_floor * ((ratio / threshold) ** 1.6)
 
 
 def room_for_depth(depth):

@@ -38,7 +38,7 @@ class GlovesStrength(Gloves):
             "stamina_max": 20,
             "health_max": 10,
         }
-        self.set_image(_GLOVES_ICON)
+        self._apply_rarity_icon()
 
 
 # --- Common Bracers ---

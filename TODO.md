@@ -18,8 +18,11 @@ Prompts for Antigravity AI
    * ~~The player's speed scales way too quickly. The items need to make the speed scale less.~~
    * ~~Player should have a little less stamina to start out with~~
    * ~~The first couple depths cannot have BoomBugs or Demon Bats they are too powerful~~
+   * ~~Make glow mushrooms less frequent in deeper depths~~
+   * ~~Make hearth/player light nonlinear (sharp dimming below 25% Hearth; linear bar)~~
 
 ### Game Content:
+   * ~~Rotate shop items each time you delve (4 items incl. repeatable Healing Potion usable from inventory)~~
    * ~~From the Game spec document, there are a couple bugs outlined. If you could copy hte names of the bugs below this line in the TODO document then that would be handy because I think they should be done one ata time with fine tuning before progressing on.~~
        * **Variants / Species:**
            * Standard Bug (HP 30, DMG 5, Atk 1.0s, Spd 20, Def 0)
@@ -51,6 +54,7 @@ Prompts for Antigravity AI
    * Improve Title screen
 
 ### Graphics:
+   * ~~Use premade images for all gloves, boots (`boots.png`), and necklaces~~
    * Effect
        * ~~Weapon slice~~ (fixed world-space `rect` culling)
    * ~~Menu transitions~~

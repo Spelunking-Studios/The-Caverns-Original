@@ -25,8 +25,18 @@ class ShopView(Menu):
         self.rebuild()
         self.run()
 
+    def _stock_entries(self):
+        """Return the rotating 3-4 shop entries currently offered to this character."""
+        by_class = {entry["item_class"]: entry for entry in balance.SHOP_ITEMS}
+        stock_ids = list(getattr(self.game.character, "shop_stock", []))
+        entries = [by_class[cid] for cid in stock_ids if cid in by_class]
+        if not entries:
+            self.game.character.refresh_shop_stock()
+            entries = [by_class[cid] for cid in self.game.character.shop_stock if cid in by_class]
+        return entries
+
     def _max_page(self):
-        return max(0, (len(balance.SHOP_ITEMS) - 1) // self.PAGE_SIZE)
+        return max(0, (len(self._stock_entries()) - 1) // self.PAGE_SIZE)
 
     def _owned_classes(self):
         return set(self.game.character.unlocked_gear)
@@ -37,13 +47,15 @@ class ShopView(Menu):
         self.hudlayer.empty()
         width, height = self.game.width(), self.game.height()
 
+        stock = self._stock_entries()
         start = self.page * self.PAGE_SIZE
-        slice_items = balance.SHOP_ITEMS[start:start + self.PAGE_SIZE]
+        slice_items = stock[start:start + self.PAGE_SIZE]
         owned = self._owned_classes()
 
         for index, entry in enumerate(slice_items):
             row_y = 148 + index * 86
-            is_owned = entry["item_class"] in owned
+            is_repeatable = bool(entry.get("repeatable"))
+            is_owned = (not is_repeatable) and (entry["item_class"] in owned)
             label = "Owned" if is_owned else f"Buy ({entry['cost']}g)"
             border_colors = (
                 [colors.cool_grey, colors.grey]
@@ -96,7 +108,8 @@ class ShopView(Menu):
     def _buy(self, entry):
         character = self.game.character
         item_cls_name = entry["item_class"]
-        if item_cls_name in character.unlocked_gear:
+        is_repeatable = bool(entry.get("repeatable"))
+        if not is_repeatable and item_cls_name in character.unlocked_gear:
             self.status_message = f"You already own {entry['name']}."
             return
         if not character.spend_gold(entry["cost"]):
@@ -119,9 +132,15 @@ class ShopView(Menu):
         new_item = item_cls()
         inv.add_item(new_item)
         character.inventory_json = inv.serialize()
-        character.unlock_gear(item_cls_name)
+        if not is_repeatable:
+            character.unlock_gear(item_cls_name)
         self.game.save_manager.save(character)
-        self.status_message = f"Purchased {entry['name']}! Equip it in the cavern inventory."
+        action_hint = (
+            "Click it in inventory to drink."
+            if is_repeatable
+            else "Equip in Character & Gear or TAB."
+        )
+        self.status_message = f"Purchased {entry['name']}! {action_hint}"
         self.rebuild()
 
     def _prev_page(self):
@@ -142,11 +161,12 @@ class ShopView(Menu):
             self.game.fg,
             self.game,
             "Supply Shop",
-            "Spend cavern gold on weapons, shields, and relics.",
+            "Stock rotates each time you delve into the caverns.",
         )
 
+        stock = self._stock_entries()
         start = self.page * self.PAGE_SIZE
-        slice_items = balance.SHOP_ITEMS[start:start + self.PAGE_SIZE]
+        slice_items = stock[start:start + self.PAGE_SIZE]
         width = self.game.width()
         for index, entry in enumerate(slice_items):
             row_rect = pygame.Rect(46, 144 + index * 86, width - 92, 74)

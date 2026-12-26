@@ -139,7 +139,8 @@ def config_for_depth(depth):
         enemy_count=min(60, cr_budget),
         chest_count=min(6, max(1, 2 + growth // 2)),
         campfire_count=min(3, max(1, 1 + growth // 3)),
-        fungus_count=min(32, max(8, 8 + growth * 2)),
+        # Fewer glowing mushrooms grow deeper underground for mounting darkness.
+        fungus_count=max(2, 14 - growth * 2),
     )
 
 

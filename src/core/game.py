@@ -198,6 +198,7 @@ class Game:
         if self._run_outcome == "retreat":
             self.sync_character_from_run()
             self.character.restore_hearth()
+            self.character.refresh_shop_stock()
             self.save_manager.save(self.character)
             summary = (
                 f"Retreated from Depth {depth}. "
@@ -206,6 +207,7 @@ class Game:
         elif self.won:
             self.sync_character_from_run()
             new_depth = self.character.apply_run_victory()
+            self.character.refresh_shop_stock()
             self.save_manager.save(self.character)
             summary = (
                 f"Victory! Earned {self.run_gold_earned}g, {self.run_xp_earned} XP. "
@@ -215,6 +217,7 @@ class Game:
             # Roguelite defeat: keep meta-progression, lose all gold, return to town.
             self.sync_character_from_run()
             lost_gold = self.character.apply_run_defeat()
+            self.character.refresh_shop_stock()
             self.save_manager.save(self.character)
             summary = (
                 f"Defeated in Depth {depth}. Lost all gold ({lost_gold}g), "

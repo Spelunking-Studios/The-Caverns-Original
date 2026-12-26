@@ -32,7 +32,7 @@ class NecklaceAlerting(Necklace):
         super().__init__()
         self.stats["description"] = "An old bronze Necklace with an engraving of a bat on it"
         self.stats["buffs"] = {"health_max": 10}
-        self.set_image(_NECKLACE_ICON)
+        self._apply_rarity_icon()
 
     def equip(self, game):
         """Activate the bat alert HUD and enable buffs."""

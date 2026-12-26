@@ -187,6 +187,16 @@ class CharacterView(Menu):
                 character.equipped_offhand_id = item.id
                 self.status_message = f"Equipped {item.kind} to Slot 2."
             self._save_inventory()
+        elif "consumable" in cats and hasattr(item, "consume"):
+            heal_amt = int(item.stats.get("heal_amount", 25))
+            character.current_health = min(
+                character.effective_health_max(),
+                character.current_health + heal_amt,
+            )
+            self.inventory.remove_item(item.id)
+            self.selected_item_id = None
+            self.status_message = f"Used {item.kind} (+{heal_amt} HP)."
+            self._save_inventory()
         elif "wearable" in cats:
             slot_tags = ("necklace", "gloves", "boots")
             tag = next((t for t in slot_tags if t in cats), None)

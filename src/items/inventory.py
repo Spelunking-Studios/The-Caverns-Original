@@ -29,6 +29,10 @@ class Inventory:
         """Retrieve an item by id, or None if missing."""
         return self._registry["items"].get(item_id)
 
+    def remove_item(self, item_id):
+        """Remove and return an item by id, or None if missing."""
+        return self._registry["items"].pop(item_id, None)
+
     def get_items(self):
         """Return the mapping of item ids to Item instances."""
         return self._registry["items"]

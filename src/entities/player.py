@@ -236,14 +236,16 @@ class Player(Sprite):
         if self.light is not None:
             self.light.pos = self.rect.center
             hearth_ratio = self.stats.hearth / max(1, self.stats.hearth_max)
+            # Keep the HUD bar linear while dimming light sharply below 25% Hearth.
+            light_factor = balance.hearth_light_factor(hearth_ratio)
             target_radius = (
                 balance.MIN_LIGHT_RADIUS
-                + (balance.MAX_LIGHT_RADIUS - balance.MIN_LIGHT_RADIUS) * hearth_ratio
+                + (balance.MAX_LIGHT_RADIUS - balance.MIN_LIGHT_RADIUS) * light_factor
                 + self.stats.vision_bonus
             )
             target_power = (
                 balance.MIN_LIGHT_POWER
-                + (balance.MAX_LIGHT_POWER - balance.MIN_LIGHT_POWER) * hearth_ratio
+                + (balance.MAX_LIGHT_POWER - balance.MIN_LIGHT_POWER) * light_factor
             )
             self.light.radius = target_radius
             self.light.power = target_power

@@ -2,6 +2,7 @@
 
 import json
 import os
+import random
 import re
 import uuid
 from datetime import datetime, timezone
@@ -60,6 +61,9 @@ class CharacterSave:
         self.runs_failed = int(kwargs.get("runs_failed", 0))
         self.current_health = kwargs.get("current_health")
         self.current_hearth = kwargs.get("current_hearth")
+        self.shop_stock = list(kwargs.get("shop_stock") or [])
+        if not self.shop_stock:
+            self.refresh_shop_stock()
 
         if self.current_hearth is None:
             self.current_hearth = self.effective_hearth_max()
@@ -189,6 +193,29 @@ class CharacterSave:
         self.restore_hearth()
         return self.depth
 
+    def refresh_shop_stock(self, total_slots=4):
+        """Rotate shop inventory after each delve: HealingPotion + random gear."""
+        repeatable = [
+            entry["item_class"]
+            for entry in balance.SHOP_ITEMS
+            if entry.get("repeatable")
+        ]
+        gear_entries = [
+            entry["item_class"]
+            for entry in balance.SHOP_ITEMS
+            if not entry.get("repeatable")
+        ]
+        unowned = [cls_name for cls_name in gear_entries if cls_name not in self.unlocked_gear]
+        owned = [cls_name for cls_name in gear_entries if cls_name in self.unlocked_gear]
+
+        chosen = list(repeatable[:1])
+        gear_needed = max(0, total_slots - len(chosen))
+        random.shuffle(unowned)
+        random.shuffle(owned)
+        chosen.extend((unowned + owned)[:gear_needed])
+        self.shop_stock = chosen
+        return self.shop_stock
+
     def to_dict(self):
         """Convert this character profile into a JSON-serializable dict."""
         return {
@@ -212,6 +239,7 @@ class CharacterSave:
             "runs_failed": self.runs_failed,
             "current_health": self.current_health,
             "current_hearth": self.current_hearth,
+            "shop_stock": list(self.shop_stock),
         }
 
     @classmethod

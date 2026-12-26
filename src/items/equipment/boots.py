@@ -2,8 +2,11 @@
 
 from src.core.config import asset
 
-from ..icons import make_boots_icon
+from ..icons import make_rarity_icon
 from ..wearable import Wearable
+
+
+_BOOTS_ICON = asset("items", "equipment", "boots.png")
 
 
 class Boots(Wearable):
@@ -19,7 +22,7 @@ class Boots(Wearable):
 
     def _apply_rarity_icon(self):
         if self.cache_key not in self._cache:
-            self._cache[self.cache_key] = make_boots_icon(self.rarity)
+            self._cache[self.cache_key] = make_rarity_icon(_BOOTS_ICON)
         self.renderable = self._cache[self.cache_key]
 
 
@@ -35,7 +38,7 @@ class BootsSpeed(Boots):
             "speed": 4,
             "stamina_max": 10,
         }
-        self.set_image(asset("items", "equipment", "gloves_of_strength.png"))
+        self._apply_rarity_icon()
 
 
 # --- Common Boots ---
