@@ -25,6 +25,7 @@ class Button(Sprite):
         self.clicked = False
         self.insta_kill = False
         self.text = ""
+        self.font_key = "menu1"
         self.center = True
         self.rounded = True
         self.text_colors = (colors.black, colors.black)
@@ -44,7 +45,7 @@ class Button(Sprite):
     def set_text(self, text, color_index=0):
         """Render the button label using the specified text color index."""
         self.text = text
-        self.rend_text = fonts["menu1"].render(
+        self.rend_text = fonts[self.font_key].render(
             self.text,
             self.game.antialiasing,
             self.text_colors[color_index],

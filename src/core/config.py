@@ -154,7 +154,7 @@ _FONT_SPECS = {
     "3": ("gothic-pixel-font.ttf", 28),
     "title2": ("gothic-pixel-font.ttf", 52),
     "title3": ("gothic-pixel-font.ttf", 20),
-    "menu1": ("YuseiMagic-Regular.ttf", 15),
+    "menu1": ("YuseiMagic-Regular.ttf", 18),
     "menu2": ("Darinia.ttf", 15),
     "town-button": ("YuseiMagic-Regular.ttf", 21),
     "caption1": ("Darinia.ttf", 20),

@@ -1,0 +1,976 @@
+﻿5/11
+
+
+Info and Lore:
+trader/smuggler group traveling through this entrance before player. Caught in bugs. Notes left behind to give info. Reason for weapons and items
+
+
+Info:
+Item and creature compendium. Separate from objects you receive but compiles the information you have learned. A place for you to see notes/journals and keep track of the info your player canonically knows.
+
+
+Priorities:
+Phase 1
+Finishing the bones of the game (next 30 days)
+
+
+Group:
+1. Level design
+
+
+Matthew: 
+1. complete inventory icons
+2. Other bugs
+3. Draw the pincer animation (quick)
+   1. Try and draw player (if we don’t have one yet)
+4. Attack animation[a]
+
+
+Ben:
+1. Inventory item functionality
+2. Equipment functionality
+3. Implement info/journal/notes/compendium[b] tab
+
+
+Luke:
+1. Complete the bug physics
+2. Make player and bug attack functionality
+   1. Ranged and melee attack
+   2. Knockback
+3. Try and draw[c] player
+4. Complete bug effects
+
+
+Phase 2
+Polish into the final
+
+
+Group:
+1. 
+
+Matthew: 
+1. Write lore, notes, and flavor text
+2. Tiled work
+
+
+Ben:
+1. Fix the save system (redesign settings module)
+
+
+Luke:
+1. Music
+2. Visual effects (blood effects)
+3. State System
+4. 
+
+4/13
+Needs RN from me:
+Icons, player
+Beetles
+Bats and rats (as tutorial enemies)
+
+
+Gameplay Loop:
+
+
+
+
+Game Content:
+Bang this out
+
+
+
+
+Weapons:
+10-ish weapons. Same style/colors for all.
+
+
+Stat capabilities:
+        Damage, Speed, Critical %, Side effects, Reach (Size)
+Code capabilities:
+        Size/Reach, Shoot, Visual effects, Ricochet, Ammo
+Effect capabilities:
+        Particles (Fire, power, glow), 
+  
+
+
+Environmental Factors:
+Do we want the environment to play a role in gameplay?
+
+
+Conditions:
+[d]
+What can we have, what do we want?
+
+
+Effect Capabilities:
+Glow, Slow time, Invisible?, Flash colors, Chromatic Aberration, Wiggles/Nausea
+
+
+Conditions Concepts:
+Poisoned, invisible, illuminated
+
+
+Spells:
+Again, what can we have, what do we want to have?
+
+
+Beetles:
+1-10
+
+
+1-beetles are nothing intro enemies
+…
+5- beetles are central throughout game as enemies, but not plot drivers
+…
+10- Beetles are all enemies and plot
+
+
+They are focus for act 1, but our overall hook remains the same
+
+
+
+
+Boss Concepts:
+Big Boy Bug
+[e][f]
+
+
+Mamma Bug
+
+
+Lore:
+The Caverns:
+An evil seems to have taken root in the mountain. Shadowy beings come in the night and villagers have gone missing, farms and homes destroyed. Who will defend us from this threat and put a stop to whatever lives within the depths of…
+
+
+The Caverns
+
+
+Act 1:
+It seems some odd bugs that are very aggressive and large have made home here. They put up quite a fight! Exterminate them to make your way forwards and get one step closer to uncovering the truth of what’s happening here.
+
+
+
+
+Art:
+Levels once priorities are done.
+
+
+Add things in their little headings as they come up. Can be messy. Fill with comments. Can be organized in Organize later
+
+
+Bosses:
+* Sdfg
+* 
+
+
+
+  
+
+https://rainworld.miraheze.org/wiki/Lizards
+
+
+  
+
+
+
+Good game
+https://store.steampowered.com/app/1918130/Grim_Quest__Old_School_RPG/
+  
+  
+  
+  
+  
+
+Tbd
+Can use subtabs to keep separate docs for different things. Split up lore, gameplay, and coding capabilities yk?
+
+
+
+
+
+Rock Piles:
+
+
+Rock piles will stand between certain rooms
+
+
+
+
+
+
+Split room design
+
+
+The rooms will be designed to maximize gameplay while maintaining a cohesive aim for the player. As mentioned in progression, the player needs to find rope to head down to the next floor through a hole. The rope will be among the remains of the caravan. To maximize the distance that the player has to cover, the caravan will be placed as far from the hole as possible. 
+
+
+The level design will center itself as a 
+Inventory:
+Left side will display all slots/what’s equipped. Thre three equipment slots and your weapons
+
+
+Neck
+Hand
+Foot
+
+
+Ranged
+Melee shield
+
+
+Like that. That will persist on the left side. The right ⅔ will show all items. 
+
+
+First tab is items. There will be rows labeled “melee” “ranged” and “shield.” click once on item to equip. 
+
+
+Next tab is equipment, it will also have three rows, they may be sorted by rarity, we’ll see what feels right
+
+
+Then a notes or compendium tab for the scraps of journal you find throughout the game.
+
+
+Then stats tab for the player to see info about their build
+
+
+The inventory does not pause the game. 
+Some elements of this appear in other parts of the doc, but we’re synthesizing them here so it’s easier to get an understanding of things.
+“Tutorial”
+Begin game with just sword. No inventory accessible, no other slots visible
+Situation introduced
+Kill bug
+Discover shield, shield slot added
+More bugs to fight, now using shield
+Discover bow, bow slot added
+Full room of bugs to fight
+Discover some equipment and a note (LORE OMG), full inventory now useable
+
+
+From here, they play the rest of the game, this is what we consider tutorial. It step by step introduces each major element of gameplay in a way that makes sense in lore, while still feeling like natural gameplay and segueing easily into the rest of the game.
+What progression looks like
+Here’s what stuff would look like in terms of power scaling for different things. This is repeated in each thing’s tab, but is here just to help get an idea of what it should feel like to go thru the game.
+
+
+Weapons
+New weapons should never invalidate earlier weapons.
+
+
+Every weapon can feel like the best weapon
+
+
+Some weapons can require more skill or better timing, giving better performance in exchange for more work
+
+
+Weapons that are more complicated to use are added later
+
+
+Equipment
+Every slot should always have something equipped
+
+
+No equipment should have downsides, it is always better to have some
+
+
+Higher tiers will always be better than lower tiers
+
+
+Equipment of the same tier should be a toss-up depending on how the player plays
+(ie: they take lots of hits, health is more valuable so they prioritize that)
+
+
+Since equipment of same tier boosts different stats, the stat buffs need to be balanced across different stats (will require testing. We should have people play blind while having them record or we watch, then if we notice everyone using specific gear, we nerf that or buff the others. Also they should just all feel equally impactful to us playing too)
+
+
+Shields
+The player will always have a shield, but should not always need to use it
+
+
+Damage shouldn’t be so constant or high that a shield is necessary for every attack, it is an option for if you absolutely need to nullify a hit
+
+
+Different types of shields should feel balanced, the player should pick based on playstyle, there should not be one clear best type
+
+
+Iron and magic versions are simply better, allowing shields to remain useful when damage and amount of attacks increase in lategame, but the difference between shield types should remain the same in each material
+
+
+Enemies
+Enemies will vary in strength
+
+
+Some will be better than others, but overall encounters will be balanced
+
+
+Weaker enemies get lower deadliness (placeholder name)
+
+
+Higher enemies get higher deadliness
+
+
+Waves spawn at number range of deadliness, allowing for a mix and match of bugs and each wave to be different while balanced (if we do it right)
+
+
+Waves isn’t waves, i just don’t know the wording
+
+
+Basically, better enemies appear less often, weaker appear more often
+
+
+Mini-bosses will be scripted encounters. Maybe 2 or 3 in the whole game
+
+
+Boss will have cumulative significance and unique mechanics
+
+
+All bugs should look like what they do, and all of them should have something making them unique
+
+
+
+
+
+
+Into the cave
+
+
+The opening of the cave closes once the player has entered
+
+
+Traveller + guards left weapons
+
+
+
+
+Miniboss triggers final boss appearance (shriek)
+
+
+Bugs
+Overview:
+Bugs will be notated by gimmick for now, their colors decided once all bug variants have been created. We want the color to roughly make sense with the gimmick, but, ultimately, the gimmick should come first, we aren’t trying to find a gimmick for orange, we’re making gimmicks then seeing which fits orange best (just for example). For now, you can make them any color, Luke. I might make suggestions at the end of their section. Other elements of their design will be noted.
+
+
+Universal Attributes:
+The number of legs and/or body segments may differ as well as their size, design, and movement (100% their color), but those basic facts will apply to all bugs. It is the defining feature of the enemy type.
+
+
+I dislike having enemies be able to crit unless it’s like, a special risk with one enemy, I want to not apply that to the enemies at all.
+
+
+Imo, all enemies should attack with the same attack delay, that shouldn’t be somethign the player has to worry about. I don’t think it’ll be a problem since combat will involve movement to avoid enemies, so it’ll be the player failing to get out of the way that will determine when they get hit. I’m thinking of a 1 sec delay, but that might be too much. Just don’t want them to stop moving for a second and insta die if there’s like 5 enemies on them
+
+
+Variants:
+Species:
+Species stats and characteristics listed below (color should be added later as it’s what players will use to identify and categorize them):
+
+
+
+
+
+
+
+
+
+
+Standard
+This will be our default bug. I suggest a more neutral color maybe? Something that doesn’t stand out a ton.
+This will be basically the same as the first one you made.
+
+
+Stats-
+Health: 30
+Damage: 5
+Attack Speed: 1 second
+Speed: 20
+Defense: 0
+
+
+
+
+Fast
+This bug’s gimmick is that it moves faster, making the player need to respond more quickly in order to handle it. The speed increase doesn’t need to be super crazy, just enough to be noticeable.
+This bug’s appearance will be different as it will be slightly skinnier. This is to try to make it appear more aerodynamic and make it being faster seem very natural. Any changes to leg movement necessary to keep in line with the speed should be made. Other parts of it besides width and color can also be different, i just don’t know what you’re feelin on those kinds of changes for each species.
+
+
+
+
+Stats-
+Health: 20
+Damage: 3
+Attack speed: .6 seconds
+Speed: 25
+Defense: 0
+Special: Speed!
+
+
+
+
+
+
+
+
+
+
+Tanky
+This bug is a huge threat, but it is also a  physically larger threat and a slower one. It is easier to avoid and hit, but if you fail to do so then it can be a problem. It should be bigger and maybe appear to be stronger if possible.
+
+
+Stats-
+Health: 40
+Damage: 10
+Attack speed: 1.6 seconds
+Speed: 15
+Defense: 2
+Special: Damage & Health
+
+
+
+
+
+
+
+
+Toxic
+This bug debuffs the player rather than dealing damage. It needs a different AI as it functions differently. There are two options:
+1- ranged. If the bug can “spray” toxins, then a projectile will come from their tail or smthn like that, travel to where the player was when fired, then deal damage and debuff the player if it hits
+2- melee. If this ranged enemy mechanic isn’t able to be implemented, then the Toxic bug would need the same ai as other bugs at first, attacking the player once to debuff it, then it should aim to run away from the player and circle a little ways away from them while other bugs are alive
+Both of these are a good amount of effort, sorry. I just want a “backline” enemy that will pose a threat by debuffing the player while they fight other bugs
+
+
+Stats-
+Health: 30
+Damage: 5
+Attack speed: 1.3
+Speed: 20 (15 if ranged)
+Defense: 0
+Special: Debuff (ranged?)
+
+
+
+
+
+
+~Everything from here on out is pure wild imagination. Just writing for fun, no balancing~
+Support
+This bug would, rather than attack the player, act as a support for other bugs.
+It would be fast, going from bug to bug, buffing them in some way. Maybe medium strength speed, health, and damage boost.
+It could be a little red bug, giving boosted enemies a reddish hue
+This would make it a very dangerous enemy, though not powerful on its own
+
+
+Camoflauge
+This bug would blend into the background or look the same as a rock, lie in wait, then attack the player and begin moving once they come close
+
+
+Horned
+This large bug has large horns on the front of their heads (triceritops core) and has a different attack pattern.
+They will approach the player, then pause with a charge up animation, then charge at the player
+The charge should deal damage and push back the player
+It will also carry them well past the player, meaning dodging will keep them away for a while
+The bug should pause for just a minute before resuming its tracking and attacking of the player
+
+
+Cave Creatures:
+These creatures also dwell in the cave but act as part of the environment rather than as an immediate antagonist to the player. Some are passive, others will kill you quick.
+
+
+
+Boom Bug
+Runs around the cave. When a player is sighted, will dash at the player and explode on contact dealing significant damage. One hit to kill them
+
+
+Tentakill
+Lie motionless on the cave walls until the player approaches. Grabs the player, restraining and dealing damage in the process. Disappears when attacked. Makes use of Fabrik algorithm 
+Bosses:
+Big Boi
+He just a big boi
+
+
+Tail
+This one has a long (spiked?) tail that it uses to attack the player. It will swing around the side and hit, meaning it’s harder to predict
+
+
+Holes
+I don’t have this one fleshed out, but I was thinking a boss fight involving holes in the wall that a bug or several bugs attack from could be really fun. Maybe the player can even travel through them, like it makes a little vent system or something
+
+
+Segmented
+Gimmick is that it has segments with individual health bars, so the player has to do damage to several while a massive bug tries to encircle them
+
+
+Queen
+Final boss of the game (bug portion at least)
+This bug is the source of all the others. Imagine if a 6 foot queen bee or ant was left alone for 100 years, that’s basically how this portion of the cave got like this. Killing her is the end
+The whole gimmick is that all other bugs come from her, so she will be actively creating more during the fight, sending out waves
+Some the waves may be scripted, but they’ll probably be random
+She is so bloated she can’t move, so she uses the waves to try to stay away from the player
+When the player gets close and lands hits, they do big damage
+Maybe she will lash out and have surprising strength in a second phase
+Equipment
+Overview:
+Equipment will be used to increase player stats and general power over the course of playing. In a divergence from weapons which should all be interchangeable and chosen based on preferred playstyle, equipment will just make the player better, it won’t have the same trade-offs generally speaking.
+
+
+The System:
+The general system will be as follows. Since we aren’t doing armor at this point, each spot will allow for one piece of equipment to be equipped at a time. These will include:
+  
+
+
+
+
+
+                                     Rings 
+                           (cut for time)
+                                                 Neck
+
+
+
+
+                                    Bracers
+
+
+                                       
+                                       Boots
+
+
+
+
+
+
+
+
+
+
+
+
+The UI should roughly match this. 
+
+
+I get people have 10 fingers, but my headcannon is that the player only likes to have rings on their non-dominant hand, lol.
+
+
+In my mind, this is every non-armor accessory I can think of. Allowing the player to mix and match some different options of these should be great!
+
+
+
+
+Progression
+I mentioned that these will not be balanced to keep the player the same strength, the goal of these is to increase player strength. Besides just that, I also want the equipment itself to increase in power level. We’ll use a kind of rarity system. I’d like to show this by changing the color of the inventory space the piece of equipment is in. this way we don’t need unique designs for each piece of equipment either. We can have 5 common boots, 3 rare one, 2 mystic, and 1 legendary piece of each type. You can hover over to see the name and effect, but we can use the same image for each besides the mystic one (and maybe legendaries too), which should have a special icon. 
+
+
+
+
+Common
+Items of this rarity have one, alright effect. They are always better than nothing, but there is always a better piece of loot. Basically every stat imaginable should have a common piece of equipment that can give it a small boost. This level should have duplicate pieces available to find as well to ensure the player has at least one piece of equipment in every available slot.
+
+
+Rare
+This rarity had better effects than common, but there’s not as many. Only select stats will have rare equipment. 
+
+
+Mystic
+This rarity is where we start to see special effects. There may be a small stat boost and an effect as well, but some may just give the player a powerful effect instead of stat buffs. Again, only select stats will be buffed, but some pieces will buff multiple.
+
+
+Legendary
+Only one piece for each slot. It’ll be the best. The full set gives every good effect for the most part and significant buffs to each stat. Should always be the best choice, finding it is the challenge.
+The full set may not be available in the demo we are making.
+
+
+
+
+
+
+Pieces:
+Amulets (Neck Slot):
+Common
+Necklace of Health-
+Increase player health
+Necklace of Chance-
+Increase crit chance
+Necklace of Resistance-
+Lessen impacts of negative conditions
+Rare
+Amulet of Life-
+Greatly increase player health
+Amulet of the Odds-
+Greatly increase crit chance
+Amulet of Purity-
+Immunity to poison
+Mystic
+Talisman of Protection-
+This enchanted gem fills the player with a sense of calm, increasing player health. Its glow grants the glowing condition (small increase in vision)
+Legendary
+Thurible[g] of Terra-
+This thurible contains a drop of enchanted magma which holds the spirit of Mother Earth, granting the player the glowing condition (increasing vision) and greatly increasing player health
+Bracers (Arm Slot):
+Common
+Gloves of Defense-
+Increase player defense
+Gloves of Strength-
+Increase player strength
+Gloves of Ferocity-
+Increase crit chance
+
+
+Rare
+Bracers of Stone-
+Greatly increase player defense
+Bracers of the Giants-
+Greatly increase player strength
+Bracers of Savagery-
+Greatly increase crit chance
+Mystic
+Gambler’s Gauntlet-
+Imbued with the charm of a spellcaster who liked to take chances, these gauntlets increase crit chance and strength as well as greatly increasing damage variance
+Legendary
+Draconic Vambrace[h]-
+Imbues the player with the power of dragons through this scaly armor, greatly increasing strength and defense as well as increasing crit chance
+
+
+
+
+Boots (Foot Slot):
+Common
+Boots of Speed-
+Increase player speed
+Sturdy Boots-
+Increase player defense
+Boots of Persistence-
+Lessens effect of conditions which limit movement
+Rare
+Agile Boots-
+Greatly increases player speed
+Reinforced Boots-
+Increases player defense
+Boots of Mobility-
+Immune to conditions which limit movement
+Mystic
+Adventurer Boots-
+These well-rounded boots are the staple for any true adventurer, increasing player speed and defense
+Legendary
+ Swiftstep Sandals-
+Allows the player to hover with these winged sandals, greatly increasing speed and granting immunity to conditions limiting movement
+Weapons
+Overview:
+Weapons should all be good in comparison to eachother. They may have better stats in some ways, but the differences in stats should be opportunities for players to experiment with different styles of fighting and find what works for them rather than offering better and better weapons. The main factors taken into account are:
+Damage per second
+Punishment
+
+
+That means we’ll look at both how much damage we can expect weapons to do per second, but we also must consider how much the player is punished by choosing to use that weapon and misplaying an encounter. For example: a sword does a solid amount of damage and attacks fairly quickly, so it is well rounded, easy to use, and has little punishment for missing. A bow, however, has literally no punishment for missing as you would only use it in a ranged scenario, meaning your miss doesn’t result in an enemy landing a hit like with a melee weapon. Because of this, for it to be balanced against a sword, the bow would have to do much less damage since it has much lower punishment.
+
+
+With that, here’s the weapons with stats and a balance explanation attached. This should never be in the game itself. If desired, I can write weapon descriptions as well that can help clue players into how to play with different weapons, since the nuances of balancing them may not seem obvious and players may feel like a better weapon is doing worse because they didn’t consider the aspect of punishment.
+
+
+Please note that cooldowns are in seconds and a critical hit will always do double damage of a normal hit. The chance of a critical hit occurring each attack is the crit chance of the weapon (displayed as a percent). Dps in the notes will also factor in the average crit damage per second in addition to the base damage per second.
+
+
+
+
+
+
+The Weapons:
+Melee
+Sword-
+Damage 10
+Cooldown .4
+Crit Chance 10%
+(Notes)
+30 dps
+2.5 hits/sec
+This is a decent hit rate and what I’m considering our “normal” damage per second. The rest of the weapons are balanced around these stats
+
+
+Dagger-
+Damage 5
+Cooldown .2
+Crit Chance 10%
+~Special~ Agile Weapon
+(Notes)
+30 dps
+5 hits/sec
+This is a very fast hit rate, so you are very unlikely to miss, but you are also much closer to enemies, meaning you are actually higher risk than sword. The only problem is that the dagger has an incredibly high hit rate, meaning it would be broken with strength, which doesn’t make sense with how a dagger works. The dagger may need a special property where it is considered an “agile weapon”[i] or something like that, making it so that only half of the player's strength rounded down is added with each hit.
+
+
+Axe-
+Damage 20
+Cooldown .8
+Crit Chance 20%
+(Notes)
+35 dps
+1.25 hits/sec
+This is a very slow hit rate, so the buff to critical chance aims to give the player a leg up on dps with this weapon without super heavily increasing dps. Since the cooldown is so long, it can be very punishing, so giving it both the highest damage and an increased crit chance allows it to be competitive with the other weapons
+
+
+Mace-
+Damage 8
+Cooldown .4[j]
+Crit Chance 25%
+~Special~ Defense Piercing 2[k]
+(Notes)
+30 dps
+2.5 hits/sec
+The Morningstar is kinda unique. Since it is the only weapon which uses bludgeoning instead of slashing, I thought it should be able to counter the defensive armor of the bugs since it is bashing it head on and wouldn’t slice right off of it. Since it’s also just a metal ball on a stick, I thought it is kinda in line with the wording surrounding crits that I used in the bracers, calling it “savage” and “ferocious.” All of this combined into a weapon that just kinda hits things, meaning it does low base damage, but hitting things is strong against defense and if it hits an important body part, it can be devastating, represented through it having the highest critical chance. All-in-all, it is an obvious best option for crit builds and countering bugs with defense, but it offers few other bonuses and less major damage.
+
+
+Glaive-
+Damage 10
+Cooldown .5
+Crit Chance 10%
+~Special~ Reach[l]
+(Notes)
+24 dps
+2 hits/sec
+By simply increasing the cooldown by.1 second, I’ve effectively nerfed the damage by 6 points in comparison to the sword. This is balanced, however, by the fact that it is double the length of the sword, meaning you can hit enemies from much, much further away. If you can time your hits well and manage your movement, the sword will of course be better, but if you want to take a safer option and/or protect against being overwhelmed, you can sacrifice some damage in the form of a slightly slower swing in order to gain more ground against your enemies.
+
+
+Ranged
+Note- all ranged weapons will have lower damage per second than melee weapons since they are inherently less risky and basically just allow you to get free hits while enemies are approaching. 
+Also, all ranged weapons should use projectiles, not hit scan. The travel time should be the same for each ranged weapon, I don’t want that to have to be a factor in the gameplay cuz adjusting aim can be annoying. Don’t make it take too long, but it doesn’t have to be super fast since ranged is only viable in the player’s vision anyway and that isn’t too large.
+
+
+IMPORTANT: aimed is trait for ranged weapons that means they will have to be held and released or held and clicked in order to use rather than a single click causing an attack like with melee weapons. The exception is throwing knives which are fast enough that they should just be click-and-throw.
+All varieties of bows will have no strength added to their damage. The player is strong enough to draw the bow back all the way from the start, more strength doesn’t change how much the string can be drawn or how fast the arrow flies. And obviously it wouldn’t impact crossbows.
+
+
+Bow-
+Damage 7
+Cooldown .8
+Crit Chance 10%
+~Special~ Aimed
+(Notes)
+10.5 dps
+1.25 hits/sec
+Yeah, nothin much to see here. The bow: you pull it out when you see an enemy on the side of your screen, you hold the button and release to draw and fire. I’d like to allow the player to hold the button down in order to keep the arrow knocked so you can prepare a shot before an enemy is in sight, but we don’t have to implement that if it’s too hard. Best case scenario this would either prevent the player from moving or heavily reduce their speed.[m] This should happen with every weapon with the “aimed” trait.
+
+
+
+
+
+
+
+
+Crossbow-
+Damage 5
+Cooldown 1.0
+Crit Chance 10%
+~Special~ Loaded[n], Aimed
+(Notes)
+6 dps
+11 damage first second if pre-loaded
+1 or 2 hits/sec 
+When used throughout combat, this will do less damage than the bow, but it offers higher burst damage than the bow at the very beginning of an encounter, meaning players that are very comfortable with melee combat can use this ranged option to get in some damage before their brawl, but this also makes it a worse option for those relying more heavily on ranged combat.
+
+
+
+
+Throwing Knives-
+Damage 3
+Cooldown .5
+Crit Chance 10%
+~Special~ Agile Weapon
+(Notes)
+7.2 dps
+2 hits/sec
+It’s the weakest ranged weapon, but it’s also by far the fastest. Since half strength is applied to it, it has the potential for massive dps with the right equipment and it is way more viable for use mid-combat than the other ranged weapons because it’s easier to switch to and get a few free hits in. It is a very difficult playstyle, but doing a melee hit, backing away from the enemy, throwing a knife or two, then going back in for another hit, would be the highest damage playstyle. It is also the most difficult and is very late game. Essentially, this is weak, but it being fast means you can combine it with melee weapons, especially those with slow cooldowns, in order for high reward if you put in the skill to perfect the strategy. I imagine that Axe+Throwing Knife will be the meta.
+Shields
+Overview:
+Shields will provide variety and balance to The Caverns’ combat system. As enemy encounters grow more difficult, using the shield correctly to deflect projectiles and repel creatures will become a fundamental part of the gameplay. While the player is blocking and has stamina, all incoming damage from the front will be nullified (like shown below)
+They will be introduced towards the end of the “early game”
+  
+
+Similar to weapons, different types should not have advantage over eachother, but there will also be progression like with equipment. This allows players to choose a shield that matches their playstyle, while also making sure shields and blocking remain central to gameplay even as the number of enemies and their strength increases without being too powerful early on
+
+
+Ie: Iron Targe, Wooden Heater
+Function:
+The shield will sit in the offhand and be active when the player clicks and holds the right mouse button. 
+The plan [is] that while blocking, your shield stamina would slowly go down, and it would go down a lot when you’re hit, then when you’re not blocking it’ll start to go back - matthew. 
+It being equipped will be tied to your melee weapon, so you won’t be able to use it with range (maybe)
+Also, stamina drain may be proportional to damage. Balance may be difficult, but could look like:
+Total Stamina: 100
+When blocking: -2/sec
+When hit: -20
+By Damage: -2/damage nullified
+Different types may also incur different movement and/or turning speed decreases to help in balancing. This’ll be hard to calibrate and is part of why I’m waiting on shield balancing.
+Progression:
+Wooden Shield: Basic level for each shield type
+Iron Shield: Maybe lower stamina decrease from blocking attacks but increases /sec decrease while blocking.
+Magic Shield: As good as or better than iron. Some special shields may have unique effects
+Types:
+These won’t have specific stats yet since it’ll need balancing, but here are some shield variance to give variety.
+Base Types:
+I’ve ordered them from lightest to heaviest
+Buckler-
+Smaller version of targe. Much lighter and easier to move, but provides less cover
+Smaller circle
+Targe-
+First shield. Baseline for others
+Circle
+Heater-
+Provides more protection, but lighter than targe (historically, could ignore)
+Triangle
+Kite-
+Longer version of heater. Even better cover, but harder to maneuver
+Kite (like a long teardrop)
+Scutum-
+Half body tall, rounded rectangular shield. Heaviest and best cover (these are those shields Romans used. They are one handed). Heaviest and best cover
+Scutum-shaped
+
+
+Special:
+
+
+tbd
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+This probably shouldn’t go in the game, it’s just a silly explanation of my choices based on research:
+
+
+Sorry Bouche and Pavise fans, I am not adding them. The Bouche is built for use with lances, which are designed to have 0 mobility and be used on horseback (mostly), so the lance will not be added and neither will the Bouche. The Pavise is really cool, but it usually would have a stake in the back so it could be planted in the ground. It was used by crossbowmen so they could plant it in the ground while they reload. That’d be good in-game, but setting down your shield would be clunky in combat and to remove that would lose all of the Pavise’s flavor, so I decline to do so. Also tower shield is lame, i’m not even shouting them out
+
+
+
+
+Design reference (most useful for the special shields):
+  
+
+Dash
+Default: press shift to get burst of movement in direction already moving
+
+
+Special: items can change how this works including…
+
+
+Invincibile during dash
+Dash through enemies
+Longer dash
+Push enemies back with dash
+
+
+
+
+
+
+(maybe tied to stamina tied to shield)
+tNotes (Scrolls) found in the Caverns:
+
+
+
+
+“By the fury of Cailleach it is freezing. If only Lorcan would set up camp more often “
+
+
+“We keep losing cargo on this wretched journey. We should have turned back before we ascended the mountain. I simply cannot stand all these bats…”
+
+
+“Four days into the journey a noticed one of the cargo marked with the rune of the druids. I pestered Lorcan about it but all he would tell me is that it is cursed…”
+
+
+
+
+[a]julienne teamup
+[b]name in progress
+[c]Might let Julienne have a go at this first
+[d]Response to creatures/wild
+[e]Gizzurd
+[f]"A gizzard is a specialized, muscular part of the stomach found in birds and some other animals, like reptiles, fish, and crustaceans. It's used for grinding food, often with the help of swallowed grit or pebbles."
+
+
+While technically different, this being similar to both a body part of a bird and the word "buzzard" makes it sound very avian to me. Might need to rethink. but this could be a me problem
+[g]look it up
+[h]Look it up
+[i]I'm adding this as a weapon trait after I wrote this blurb
+[j]erm, that's a little fast...
+[k]Cancels out 2 defense of enemies hit by weapon.
+
+
+If enemy has 2 defense, it’d just take 8 dmg cuz the two are cancelled out.
+
+
+If enemy has 0 defense, it just takes 8 dmg. 
+
+
+If it has 6 defense, it takes 4 damage cuz 2 is cancelled out and the 4 leftover defense cancel out 4 of the 8 incoming damage.
+[l]not a special effect, it's literally just long
+[m]Coding this should be as a condition while holding left click when bow is equipped. Something like "aiming" or "knocking." That was when we have equipment that gives the player more mobility, immunities to restrictive conditions can be listed out individually, ensuring this limitation on movement isn't accidentally removed with certain equipment
+[n]click once to load, then it remains loaded while equipped, then click again to fire
